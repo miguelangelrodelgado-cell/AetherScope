@@ -1,0 +1,69 @@
+/* AetherScope design tokens.
+   Archivo (variable width axis) carries the UI; the wide cut echoes the
+   wordmark. Loaded from Google Fonts as in v0.8.0; system fonts are the fallback. */
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap');
+
+:root {
+  /* Base */
+  --void: #000000;          /* main background */
+  --surface: #0a0c0b;       /* panels */
+  --surface-2: #111413;     /* raised: cards, inputs */
+  --surface-3: #191d1b;     /* pressed / selected neutral */
+  --overlay: #050606;       /* controls floating over the globe: opaque, no blur */
+  --line: #1e2422;
+  --line-strong: #2e3633;
+  --text: #ffffff;
+  --text-2: #b8c0bc;
+  --text-3: #8a938f;        /* ≥ 6:1 on black: fine print stays legible */
+
+  /* Identity */
+  --green: #2be38a;         /* AetherScope bright green */
+  --emerald: #10b26a;       /* emerald, pressed/secondary */
+  --green-hover: #5cf0a8;
+  --green-wash: rgba(43, 227, 138, 0.1);
+  --green-line: rgba(43, 227, 138, 0.5); /* outline of the selected control */
+  --amber: #ffb020;         /* warnings and alerts */
+  --amber-wash: rgba(255, 176, 32, 0.1);
+  --error: #ff7a45;
+  --error-wash: rgba(255, 122, 69, 0.1);
+
+  /* Data colours: only where they carry meaning */
+  --c-temp-max: #ff7a52;
+  --c-temp-mean: #f2f4f3;
+  --c-temp-min: #6cbcff;
+  --c-rain: #3d9bff;
+  --c-historical: #a9b1ad;
+  --c-ssp245: #f2b134;
+  --c-ssp585: #ff4b3e;
+  --level-moderado: #f2b134;
+  --level-alto: #ff7a3d;
+  --level-critico: #ff3b3b;
+
+  /* Wordmark */
+  --wm-letter: var(--text);
+  --wm-planet: var(--green);
+  --wm-alert: var(--amber);
+
+  /* Type */
+  --font: 'Archivo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs-md: 0.9375rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.5rem;
+  --fs-2xl: 2.25rem;
+  --wide: 112%;
+
+  /* Shape and space */
+  --r-sm: 6px;   /* inner elements */
+  --r-md: 8px;   /* controls */
+  --r-lg: 12px;  /* cards and floating panels */
+  --shadow-pop: 0 18px 48px rgba(0, 0, 0, 0.65);
+  --topbar: 60px;
+  --rail: 368px;
+  --panel: 392px;     /* side panel of Predicciones / Simulación */
+  --dock: 128px;      /* year selector height */
+  --bottom-nav: 64px; /* phone tab bar */
+  --globe-h: 56svh;   /* globe height on phones */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

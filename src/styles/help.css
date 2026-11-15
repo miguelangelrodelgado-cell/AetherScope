@@ -1,0 +1,57 @@
+/* «¿Qué significa?» — contextual help */
+.help-trigger {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  border: 0; background: none; cursor: pointer; font: inherit; vertical-align: middle;
+}
+.help-trigger-icon {
+  width: 17px; height: 17px; margin-left: 6px; border: 1px solid var(--line-strong); border-radius: 50%;
+  color: var(--text-3); font-size: 11px; font-weight: 600; line-height: 1;
+}
+/* Larger touch target without a larger visual mark. */
+.help-trigger-icon::before { content: ''; position: absolute; inset: -9px; }
+.help-trigger-icon:hover, .help-trigger-icon[aria-expanded="true"] { border-color: var(--green); color: var(--green); }
+.help-trigger-link {
+  padding: 2px 0; color: var(--green); font-size: var(--fs-xs); text-decoration: underline dotted; text-underline-offset: 3px;
+}
+.help-trigger-link:hover { color: #6ff0b0; }
+.help-links { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.field-label-help { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.choice-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px; }
+.choice-row .help-trigger-icon { margin: 0 2px; }
+.level-row { display: flex; align-items: center; gap: 4px; }
+.stat dt, .source-strip dt, .alert-values dt { display: flex; align-items: center; flex-wrap: wrap; }
+.chart-block h3 .help-trigger-icon { margin-left: 0; }
+.timeline-legend .help-trigger-icon { margin-left: 2px; }
+
+.help-panel {
+  position: fixed; z-index: 70; display: grid; gap: 12px; max-height: min(72vh, 620px); overflow-y: auto; overscroll-behavior: contain;
+  padding: 16px 18px 18px; border: 1px solid var(--line-strong); border-radius: var(--r-lg);
+  background: var(--surface-2); color: var(--text); box-shadow: 0 24px 60px rgba(0, 0, 0, .75);
+}
+.help-panel:focus { outline: none; }
+.help-panel:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.help-panel-sheet {
+  left: 0; right: 0; bottom: 0; max-height: 78svh; border-radius: var(--r-lg) var(--r-lg) 0 0; border-bottom: 0;
+  padding-bottom: calc(18px + env(safe-area-inset-bottom));
+}
+.help-panel-head { display: flex; align-items: flex-start; gap: 8px; }
+.help-panel-head h2 { flex: 1; font-size: var(--fs-lg); font-weight: 600; line-height: 1.3; }
+.help-body { display: grid; gap: 12px; }
+.help-body h3 { margin-bottom: 4px; color: var(--text-3); font-size: var(--fs-xs); font-weight: 500; }
+.help-text { color: var(--text-2); font-size: var(--fs-sm); line-height: 1.6; }
+.help-interpretation { padding-left: 10px; border-left: 2px solid var(--green); }
+.help-interpretation .help-text { color: var(--text); }
+.help-science summary { color: var(--green); font-size: var(--fs-sm); cursor: pointer; }
+.help-science dl { display: grid; gap: 8px; margin-top: 8px; }
+.help-science dt { color: var(--text-3); font-size: var(--fs-xs); }
+.help-science dd { color: var(--text-2); font-size: var(--fs-sm); line-height: 1.55; }
+.help-related ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.help-related button {
+  min-height: 32px; padding: 4px 10px; border: 1px solid var(--line-strong); border-radius: 999px;
+  background: transparent; color: var(--text-2); font-size: var(--fs-xs); cursor: pointer;
+}
+.help-related button:hover { border-color: var(--green); color: var(--text); }
+@media (prefers-reduced-motion: no-preference) {
+  .help-panel-sheet { animation: help-sheet-in .2s var(--ease); }
+  @keyframes help-sheet-in { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+}

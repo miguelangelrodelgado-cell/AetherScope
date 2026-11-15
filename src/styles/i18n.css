@@ -1,0 +1,27 @@
+/* ES | EN switch: two small letters, the active one in the identity green. */
+.language-switch { display: inline-flex; flex: none; align-items: center; height: 30px; padding: 2px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--overlay); }
+.language-switch button { min-width: 30px; height: 24px; padding: 0 7px; border: 0; border-radius: 999px; background: transparent; color: var(--text-3); font: 600 11px var(--font); letter-spacing: .04em; cursor: pointer; }
+.language-switch button:hover { color: var(--text); }
+.language-switch button[aria-checked="true"] { background: var(--surface-3); color: var(--green); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.language-switch button:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+.topbar-tools { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.topbar-tools .search, .topbar-tools .topbar-section { flex: 1; min-width: 0; }
+.intro-language { position: absolute; top: 18px; right: 20px; z-index: 5; pointer-events: auto; }
+@media (max-width: 860px), (orientation: landscape) and (max-height: 520px) and (max-width: 1100px) {
+  .topbar-tools { gap: 6px; }
+  .language-switch { height: 28px; }
+  .language-switch button { min-width: 26px; padding: 0 5px; }
+  .intro-language { top: 12px; right: 12px; }
+}
+
+/* Graphics quality selector (0.16) */
+.quality-switch { position: relative; display: inline-flex; flex: none; align-items: center; gap: 4px; height: 30px; padding: 0 4px 0 9px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--overlay); color: var(--text-3); }
+.quality-switch select { max-width: 150px; height: 24px; border: 0; background: transparent; color: var(--text-2); font: 500 11px var(--font); cursor: pointer; }
+.quality-switch select option { background: #0b0f0e; color: var(--text); }
+.quality-switch:focus-within { outline: 2px solid var(--green); outline-offset: 1px; }
+@media (max-width: 860px), (orientation: landscape) and (max-height: 520px) and (max-width: 1100px) {
+  .quality-switch { height: 28px; padding: 0 6px; }
+  /* Icon only on phones: the select stays usable on top of it. */
+  .quality-switch select { position: absolute; inset: 0; width: 100%; max-width: none; opacity: 0; }
+}
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

@@ -1,0 +1,47 @@
+/* Opening composition: name on the left, the real globe near the right edge. */
+.intro {
+  position: fixed; inset: 0; z-index: 50; display: grid; grid-template-rows: 1fr auto;
+  pointer-events: none;
+}
+.intro-copy {
+  align-self: center; display: grid; justify-items: start; gap: 18px;
+  width: min(46vw, 640px); margin-left: clamp(24px, 7vw, 120px); pointer-events: auto;
+  transition: opacity .7s var(--ease), transform .9s var(--ease);
+}
+.intro-wordmark { line-height: 0; }
+.intro-wordmark .wordmark { width: min(44vw, 600px); height: auto; overflow: visible; }
+.intro-tagline { color: var(--text); font-size: clamp(1rem, 1.5vw, 1.2rem); font-stretch: var(--wide); letter-spacing: .02em; opacity: 0; animation: fade-in .9s var(--ease) 1.4s forwards; }
+.intro-lede { max-width: 38ch; color: var(--text-2); font-size: var(--fs-md); line-height: 1.55; opacity: 0; animation: fade-in .9s var(--ease) 1.6s forwards; }
+.intro-start {
+  margin-top: 14px; min-height: 50px; padding: 0 34px; border: 1px solid var(--green); border-radius: 999px;
+  background: var(--green); color: #00140a; font-size: var(--fs-md); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; cursor: pointer;
+  opacity: 0; animation: fade-in .9s var(--ease) 1.8s forwards; transition: background-color .2s, color .2s;
+}
+.intro-start:hover { background: var(--green-hover); border-color: var(--green-hover); }
+.intro-start:focus-visible { outline: 2px solid var(--green-hover); outline-offset: 4px; }
+.intro-sources { padding: 0 clamp(24px, 7vw, 120px) 26px; color: var(--text-3); font-size: var(--fs-xs); opacity: 0; animation: fade-in .9s var(--ease) 2s forwards; pointer-events: auto; }
+.intro.is-leaving .intro-copy { opacity: 0; transform: translateX(-40px); }
+.intro.is-leaving .intro-sources { opacity: 0 !important; transition: opacity .5s; }
+
+/* Globe positions during the intro (see layout.css for the final geometry). */
+.intro-intro .globe-layer { inset: 0; transform: translateX(27vw) scale(.94); }
+.intro-entering .globe-layer {
+  inset: 0;
+  /* Ends exactly where the home layout will place it (left of the rail, below the top bar). */
+  transform: translate(calc(var(--rail) / -2), calc(var(--topbar) / 2));
+}
+.intro-intro .chrome, .intro-entering .chrome { opacity: 0; pointer-events: none; }
+.chrome { transition: opacity .8s var(--ease) .1s; }
+
+@media (max-width: 860px) {
+  .intro-copy { width: auto; margin: 0 22px; align-self: start; padding-top: max(48px, 8svh); }
+  .intro-wordmark .wordmark { width: min(86vw, 460px); }
+  .intro-sources { padding: 0 22px calc(18px + env(safe-area-inset-bottom)); }
+  .intro-intro .globe-layer { transform: translateY(34svh) scale(1.05); }
+  .intro-entering .globe-layer { transform: translateY(calc(var(--topbar) - 21svh)) scale(.6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-tagline, .intro-lede, .intro-start, .intro-sources { opacity: 1; animation: none; }
+  .globe-layer, .intro-copy, .chrome { transition: none; }
+}

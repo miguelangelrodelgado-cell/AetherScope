@@ -1,0 +1,263 @@
+/* The planet layer and the section chrome. The frame clips the layer so its
+   intro transform never enlarges the page (important on phones). */
+.globe-frame { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.globe-layer {
+  position: absolute; pointer-events: auto; top: var(--topbar); left: 0; right: 0; bottom: 0;
+  transition: transform 1.8s cubic-bezier(.65, 0, .35, 1), opacity .6s var(--ease);
+  will-change: transform;
+}
+.intro-done.section-globe .globe-layer { right: var(--rail); }
+.intro-done.section-predictions .globe-layer { left: var(--panel); bottom: var(--dock); }
+.intro-done.section-simulation .globe-layer { left: var(--panel); }
+.intro-done.section-agriculture .globe-layer { opacity: .3; }
+
+.chrome { position: relative; z-index: 1; padding-top: var(--topbar); }
+.sections { position: relative; }
+.viewport-block { position: relative; height: calc(100svh - var(--topbar)); min-height: 520px; pointer-events: none; }
+.viewport-block > * { pointer-events: auto; }
+
+.globe-badge {
+  position: absolute; z-index: 3; top: calc(var(--topbar) + 14px); right: 18px; max-width: 300px;
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--overlay);
+  color: var(--text-2); font-size: var(--fs-xs); line-height: 1.4; pointer-events: none;
+}
+/* Model projection: a caveat (amber dot). Simulation: a warning (amber outline and text). */
+.globe-badge::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
+.globe-badge-sim { border-color: rgba(255, 176, 32, .55); color: var(--amber); }
+
+/* Navigation */
+.app-nav-top { display: flex; justify-content: center; gap: 4px; }
+.app-nav-item {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--text-2); font-size: var(--fs-sm); cursor: pointer; white-space: nowrap;
+}
+.app-nav-item:hover { color: var(--text); }
+.app-nav-item { transition: color .15s, background-color .15s; }
+.app-nav-item[aria-current="page"] { background: var(--green-wash); color: var(--text); box-shadow: inset 0 0 0 1px var(--green-line); }
+.app-nav-item[aria-current="page"] svg { color: var(--green); }
+.app-nav-bottom { display: none; }
+
+/* Side panels (Predicciones, Simulación, Agricultura) */
+.side-panel {
+  position: absolute; top: 0; left: 0; bottom: 0; width: var(--panel); overflow-y: auto; overscroll-behavior: contain;
+  display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 18px; padding: 20px 22px 28px;
+  border-right: 1px solid var(--line); background: var(--surface);
+}
+.section-predictions .side-panel { bottom: 0; }
+.side-panel-center {
+  top: 50%; left: 50%; bottom: auto; width: min(420px, calc(100vw - 32px)); transform: translate(-50%, -50%);
+  justify-items: center; text-align: center; border: 1px solid var(--line-strong); border-radius: var(--r-lg); padding: 32px;
+}
+.panel-icon { color: var(--green); }
+/* The title keeps one line; the source badge moves below it when there is no room. */
+.panel-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.panel-header h2, .side-panel-center h2 { font-size: var(--fs-xl); font-stretch: var(--wide); font-weight: 500; line-height: 1.15; }
+.panel-lede { color: var(--text-2); font-size: var(--fs-sm); line-height: 1.55; }
+.panel-provenance { padding-top: 12px; border-top: 1px solid var(--line); }
+.field { display: grid; gap: 8px; }
+.field-label { color: var(--text-2); font-size: var(--fs-xs); font-weight: 500; }
+.field-hint { color: var(--text-3); font-size: var(--fs-xs); line-height: 1.45; }
+.segmented-full { display: flex; width: 100%; }
+.segmented-full button { flex: 1; justify-content: center; }
+.choice-list { display: grid; gap: 6px; }
+.choice {
+  display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: var(--r-md);
+  background: transparent; text-align: left; cursor: pointer; color: var(--text-2);
+}
+.choice strong { color: var(--text); font-size: var(--fs-sm); font-weight: 500; }
+.choice small { color: var(--text-3); font-size: var(--fs-xs); }
+.choice[aria-checked="true"] { border-color: var(--green); background: var(--green-wash); }
+.source-sim { color: var(--amber); border-color: rgba(255, 176, 32, .5); }
+.source-sim::before { display: none; }
+.icon-round {
+  display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line-strong); border-radius: 50%;
+  background: var(--overlay); color: var(--text); cursor: pointer; transition: border-color .15s, color .15s;
+}
+.icon-round:hover:not(:disabled) { border-color: var(--green); color: var(--green); }
+
+/* Year selector */
+.year-dock {
+  position: absolute; left: var(--panel); right: 0; bottom: 0; height: var(--dock);
+  padding: 12px 24px 14px; border-top: 1px solid var(--line); background: var(--void);
+}
+.year-scroller { display: grid; gap: 10px; }
+.year-head { display: flex; align-items: center; gap: 14px; }
+.year-display { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+.year-display strong { font-size: 2.4rem; font-weight: 300; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.era-chip { padding: 2px 10px; border-radius: 999px; font-size: var(--fs-xs); white-space: nowrap; }
+.era-chip-hist { border: 1px solid var(--line-strong); color: var(--c-historical); }
+.era-chip-ssp { border: 1px solid var(--scenario); color: var(--scenario); }
+.year-status { margin-left: auto; color: var(--text-3); font-size: var(--fs-xs); text-align: right; }
+.year-track-wrap { position: relative; height: 34px; }
+.year-track { position: absolute; left: 0; right: 0; top: 8px; height: 8px; border-radius: 4px; overflow: hidden; }
+.year-track span { position: absolute; top: 0; bottom: 0; }
+.track-none { background: repeating-linear-gradient(135deg, #1c211f 0 3px, #0b0d0c 3px 6px); color: transparent; font-size: 0; }
+.track-hist { background: var(--c-historical); opacity: .55; }
+.track-ssp { background: var(--scenario); opacity: .75; }
+.year-range {
+  position: absolute; inset: 0 0 auto 0; width: 100%; height: 24px; margin: 0; background: transparent;
+  -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: pan-y;
+}
+.year-range::-webkit-slider-runnable-track { height: 24px; background: transparent; }
+.year-range::-moz-range-track { height: 24px; background: transparent; }
+.year-range::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -2px; border-radius: 50%; border: 3px solid #000; background: var(--text); box-shadow: 0 0 0 1px var(--line-strong); }
+.year-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; border: 3px solid #000; background: var(--text); }
+.year-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--green); }
+.year-ticks { position: absolute; left: 0; right: 0; top: 22px; height: 12px; }
+.year-ticks span { position: absolute; top: 0; width: 1px; height: 4px; background: var(--line-strong); color: var(--text-3); font-size: 10px; }
+.year-ticks span.is-major { height: 6px; }
+
+.year-ticks span { text-indent: 4px; line-height: 14px; overflow: visible; white-space: nowrap; }
+
+/* Legend, alerts and detail */
+.legend { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-md); }
+.legend-ramp { height: 10px; border-radius: 5px; background: var(--ramp); }
+.legend-scale { display: flex; justify-content: space-between; color: var(--text-3); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.level-counts { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 0; padding: 0; list-style: none; font-size: var(--fs-sm); color: var(--text-2); }
+.level-counts li { display: inline-flex; align-items: center; gap: 6px; }
+.level-counts i, .alert-list i { width: 10px; height: 10px; border-radius: 2px; }
+.alert-list h3, .alert-detail h3 { font-size: var(--fs-md); font-weight: 500; }
+.alert-list ol { display: grid; gap: 4px; margin: 10px 0 0; padding: 0; list-style: none; }
+.alert-list button {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 10px;
+  border: 1px solid var(--line); border-radius: var(--r-sm); background: transparent; color: var(--text-2); cursor: pointer; font-variant-numeric: tabular-nums;
+}
+.alert-list button:hover { border-color: var(--line-strong); color: var(--text); }
+.alert-list b { margin-left: auto; color: var(--text); font-weight: 500; }
+.alert-detail { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--line-strong); border-radius: var(--r-md); background: var(--surface-2); }
+.alert-detail-head { display: flex; justify-content: space-between; gap: 10px; }
+.alert-detail-head p { color: var(--text-3); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.level-badge { justify-self: start; padding: 3px 10px; border-radius: 999px; font-size: var(--fs-xs); font-weight: 600; color: #000; }
+.level-moderado { background: var(--level-moderado); }
+.level-alto { background: var(--level-alto); }
+.level-critico { background: var(--level-critico); color: #fff; }
+.alert-values { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+.alert-values dt { color: var(--text-3); font-size: var(--fs-xs); }
+.alert-values dd { font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.alert-values .is-active dd { color: var(--text); font-weight: 600; }
+
+/* Alert markers on the globe (DOM elements placed by react-globe.gl) */
+.globe-alert {
+  width: 26px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; transform: translate(-50%, -100%);
+  filter: drop-shadow(0 0 4px rgba(0, 0, 0, .9));
+}
+.globe-alert svg { width: 100%; height: 100%; }
+.globe-alert path { stroke: #000; stroke-width: 1.2; stroke-linejoin: round; }
+.globe-alert rect, .globe-alert circle { fill: #000; }
+.globe-alert-alto path { fill: var(--level-alto); }
+.globe-alert-critico path { fill: var(--level-critico); }
+.globe-alert-moderado path { fill: var(--level-moderado); }
+.globe-alert.is-blinking { animation: alert-blink 1.6s ease-in-out infinite; }
+.globe-alert:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@keyframes alert-blink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+/* Simulation */
+.sim-banner { padding: 10px 12px; border-left: 3px solid var(--amber); border-radius: 0 var(--r-sm) var(--r-sm) 0; background: var(--amber-wash); color: #ffe7b8; font-size: var(--fs-sm); line-height: 1.5; }
+.sim-place { display: grid; gap: 2px; }
+.sim-place strong { font-size: var(--fs-lg); font-weight: 600; }
+.sim-place span { color: var(--text-2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.sim-place small { margin-top: 4px; color: var(--text-3); font-size: var(--fs-xs); line-height: 1.45; }
+.sim-readout { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px; border: 1px solid var(--line-strong); border-radius: var(--r-md); }
+.sim-readout span { color: var(--text-3); font-size: var(--fs-xs); }
+.sim-readout strong { display: block; font-size: 2rem; font-weight: 300; font-variant-numeric: tabular-nums; }
+.sim-readout b { display: block; margin-top: 6px; font-weight: 500; }
+.sim-readout .status-progress { grid-column: 1 / -1; }
+.slider-row { display: grid; grid-template-columns: 1fr 76px auto; align-items: center; gap: 10px; }
+.slider-row input[type="range"] { width: 100%; accent-color: var(--green); height: 28px; }
+.slider-row input[type="number"] { width: 76px; }
+.slider-unit { color: var(--text-3); font-size: var(--fs-xs); min-width: 44px; }
+.sim-actions { display: flex; gap: 10px; }
+.sim-actions button { flex: 1; min-height: 44px; }
+.effect-meters { display: grid; gap: 8px; }
+.effect-meters div { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 10px; }
+.effect-meters dt { color: var(--text-3); font-size: var(--fs-xs); }
+.effect-meters dd { height: 6px; border-radius: 3px; background: var(--surface-3); overflow: hidden; }
+.effect-meters dd span { display: block; height: 100%; background: var(--text-2); transition: width .2s; }
+.rules-list { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+
+/* Phones (portrait, and landscape up to 1100 × 520 px): the globe sits under
+   the top bar; panels and controls follow in a column. Landscape phones used to
+   get the desktop layout, with the year bar below the fold and the top bar cut. */
+@media (max-width: 860px), (orientation: landscape) and (max-height: 520px) and (max-width: 1100px) {
+  :root { --topbar: 52px; }
+  .app-nav-top { display: none; }
+  .app-nav-bottom {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    height: calc(var(--bottom-nav) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--line); background: rgba(0, 0, 0, .94);
+  }
+  .app-nav-bottom .app-nav-item { flex-direction: column; justify-content: center; gap: 3px; min-height: 0; padding: 0 4px; border-radius: 0; font-size: 0.6875rem; }
+  .app-nav-bottom .app-nav-item[aria-current="page"] { background: none; box-shadow: inset 0 2px 0 var(--green); }
+  .intro-done .globe-layer,
+  .intro-done.section-globe .globe-layer,
+  .intro-done.section-predictions .globe-layer,
+  .intro-done.section-simulation .globe-layer { top: var(--topbar); left: 0; right: 0; bottom: auto; height: var(--globe-h); }
+  .viewport-block { height: auto; min-height: 0; display: flex; flex-direction: column; padding-top: var(--globe-h); }
+  .side-panel { position: relative; inset: auto; width: auto; overflow: visible; border-right: 0; border-top: 1px solid var(--line); padding: 18px 16px 24px; order: 2; }
+  .side-panel-center { top: auto; left: auto; transform: none; margin: 16px; width: auto; order: 2; }
+  .year-dock { position: relative; left: auto; right: auto; height: auto; order: 1; padding: 12px 14px; border-top: 1px solid var(--line); }
+  .year-display strong { font-size: 2rem; }
+  /* The year and its scenario chip may take two lines so the «next year» button
+     stays on screen (it was cut off at the right edge below ~420 px). */
+  .year-head { gap: 10px; }
+  .year-display { flex: 1 1 auto; flex-wrap: wrap; align-items: center; row-gap: 6px; column-gap: 8px; }
+  .year-status { display: none; }
+  /* The warning wraps instead of being cut with an ellipsis on narrow screens. */
+  .globe-badge { top: calc(var(--topbar) + 8px); left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); border-radius: var(--r-lg); text-align: left; text-wrap: balance; }
+  .section-agriculture .viewport-block { padding-top: calc(var(--globe-h) * .5); }
+  .sections { padding-bottom: 0; }
+}
+/* Phones in landscape: the globe takes the whole visible height between the
+   top bar and the bottom navigation (56svh left it ~220 px tall), and the
+   bottom navigation is compacted to one line. */
+@media (max-width: 1100px) and (max-height: 520px) and (orientation: landscape) {
+  :root { --bottom-nav: 46px; --globe-h: calc(100svh - var(--topbar) - var(--bottom-nav)); }
+  .app-nav-bottom .app-nav-item { flex-direction: row; gap: 6px; }
+}
+@media (max-width: 400px) {
+  .alert-values { grid-template-columns: 1fr; }
+  .effect-meters div { grid-template-columns: 100px 1fr; }
+}
+
+/* Let pointer events through the transparent chrome to the globe;
+   only real panels and controls capture them. */
+.chrome, .sections { pointer-events: none; }
+.topbar, .footer, .section-below, .app-nav-bottom, .rail, .side-panel, .year-dock,
+.stage-toolbar > *, .local-map-shell, .stage-scale-note { pointer-events: auto; }
+.intro-intro .chrome *, .intro-entering .chrome * { pointer-events: none !important; }
+
+/* Phones: 16 px inputs avoid the browser's automatic zoom on focus. */
+@media (max-width: 860px), (orientation: landscape) and (max-height: 520px) and (max-width: 1100px) {
+  input, select, textarea, .search-box input { font-size: 16px; }
+}
+.year-scroller { min-width: 0; overflow: hidden; }
+.year-ticks span:last-child { text-indent: -30px; }
+
+/* Global temperature simulator (0.18) */
+.sim-mode { margin: 4px 0 12px; }
+.sim-banner-strong { border-color: rgba(255, 176, 32, .55); }
+.sim-banner-strong b { color: var(--amber); letter-spacing: .02em; }
+.sim-presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.sim-presets button { display: grid; gap: 2px; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: var(--r-md); background: transparent; color: var(--text-2); text-align: left; cursor: pointer; }
+.sim-presets button b { color: var(--text); font-size: var(--fs-sm); font-weight: 500; }
+.sim-presets button small { color: var(--text-3); font-size: var(--fs-xs); }
+.sim-presets button[aria-checked="true"] { border-color: var(--green-line); background: var(--green-wash); }
+.sim-presets button { transition: border-color .15s, background-color .15s; }
+.sim-presets button:hover { border-color: var(--text-3); }
+.sim-presets button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.slider-output { min-width: 48px; color: var(--text); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; text-align: right; }
+.sim-year-row { margin-top: 8px; }
+.gsim-readout { grid-template-columns: 1fr 1fr; }
+.gsim-readout small { display: block; color: var(--text-3); font-size: var(--fs-xs); }
+.sim-level-text { margin: 4px 0 10px; color: var(--text-2); font-size: var(--fs-sm); }
+.gsim-effects { display: grid; gap: 8px; margin: 12px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-md); }
+.gsim-effects h3 { font-size: var(--fs-sm); font-weight: 600; }
+.gsim-effects ul { display: grid; gap: 4px; padding-left: 18px; color: var(--text-2); font-size: var(--fs-xs); line-height: 1.5; }
+.stage-key.sim-key { bottom: 18px; }
+
+/* Discreet entrance when a section opens (disabled with reduced motion, base.css). */
+.side-panel, .news-page, .side-panel-center { animation: section-in .32s var(--ease) both; }
+.side-panel-center { animation-name: section-in-center; }
+@keyframes section-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes section-in-center { from { opacity: 0; transform: translate(-50%, calc(-50% + 6px)); } to { opacity: 1; transform: translate(-50%, -50%); } }

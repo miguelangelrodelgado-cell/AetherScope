@@ -1,0 +1,32 @@
+/* Time-series charts */
+.ts-chart { position: relative; margin: 10px 0 0; }
+.ts-chart svg { display: block; overflow: visible; touch-action: pan-y; }
+.ts-chart svg:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+.ts-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 6px; color: var(--text-2); font-size: var(--fs-xs); }
+.ts-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.ts-swatch-line { width: 16px; height: 2px; border-radius: 2px; background: var(--swatch); }
+.ts-swatch-bar { width: 9px; height: 9px; border-radius: 2px; background: var(--swatch); }
+.ts-grid { stroke: var(--line); stroke-width: 1; }
+.ts-baseline { stroke: var(--line-strong); stroke-width: 1; }
+.ts-axis { fill: var(--text-3); font: 11px var(--font); font-variant-numeric: tabular-nums; }
+.ts-axis-title { fill: var(--text-3); font: 11px var(--font); }
+.ts-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ts-cursor line { stroke: var(--text-3); stroke-width: 1; stroke-dasharray: 2 3; }
+.ts-marker line { stroke: var(--amber); stroke-width: 1; stroke-dasharray: 3 3; opacity: .8; }
+.ts-marker text { fill: var(--amber); font: 11px var(--font); }
+.ts-region rect { fill: rgba(255, 255, 255, 0.03); }
+.ts-region text { fill: var(--text-3); font: 11px var(--font); }
+.ts-tooltip {
+  position: absolute; top: 34px; z-index: 5; transform: translateX(-50%); display: grid; gap: 4px; min-width: 176px; max-width: 260px;
+  padding: 9px 11px; border: 1px solid var(--line-strong); border-radius: 8px; background: rgba(0, 0, 0, 0.92);
+  font-size: var(--fs-xs); pointer-events: none; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+}
+.ts-tooltip strong { font-size: var(--fs-sm); font-weight: 600; }
+.ts-tooltip span { display: flex; align-items: center; gap: 7px; color: var(--text-2); }
+.ts-tooltip span i { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+.ts-tooltip span b { margin-left: auto; padding-left: 10px; color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ts-tooltip small { color: var(--text-3); line-height: 1.4; }
+/* Never wider than its container (the first render happens before measuring). */
+.ts-chart { min-width: 0; max-width: 100%; overflow: hidden; }
+.ts-chart svg { max-width: 100%; }
+.ts-tooltip { max-width: min(260px, 90%); }

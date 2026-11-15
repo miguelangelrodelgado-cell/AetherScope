@@ -1,0 +1,9 @@
+{
+ "format": "geoclimate-nex-manifest",
+ "schema": 1,
+ "datasetVersion": null,
+ "generatedAt": null,
+ "generator": "Vacío: aún no se han generado conjuntos. Ejecuta node scripts/build-nex-datasets.mjs en un equipo con acceso a NASA THREDDS.",
+ "source": "NASA NEX-GDDP-CMIP6, ACCESS-CM2 r1i1p1f1, THREDDS ds.nccs.nasa.gov",
+ "files": {}
+}

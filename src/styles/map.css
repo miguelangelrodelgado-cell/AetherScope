@@ -1,0 +1,50 @@
+/* 3D globe ↔ 2D map. Both live inside .globe-layer, so every section keeps
+   its layout; only one of them is visible. */
+.globe-canvas { position: absolute; inset: 0; transition: opacity .35s var(--ease); }
+.projection-2d .globe-canvas { opacity: 0; visibility: hidden; pointer-events: none; }
+.world-map { position: absolute; inset: 0; background: var(--void); animation: world-map-in .35s var(--ease) both; }
+.world-map-canvas { position: absolute; inset: 0; }
+@keyframes world-map-in { from { opacity: 0; } to { opacity: 1; } }
+
+.world-map .maplibregl-ctrl-group { border: 1px solid var(--line-strong); background: rgba(0, 0, 0, .88); box-shadow: none; }
+.world-map .maplibregl-ctrl-group button + button { border-top-color: var(--line-strong); }
+.world-map .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1); }
+.world-map .maplibregl-ctrl-attrib { background: rgba(0, 0, 0, .82); color: var(--text-2); font: 11px var(--font); }
+.world-map .maplibregl-ctrl-attrib a { color: var(--green); }
+.section-globe .world-map .maplibregl-ctrl-bottom-right { bottom: 64px; }
+.world-map-note { position: absolute; left: 14px; top: 58px; max-width: 320px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--overlay); color: var(--text-3); font-size: var(--fs-xs); }
+
+/* MapLibre positions every marker with absolute positioning + transform.
+   Restated with higher specificity so no marker style can override it,
+   whatever the stylesheet order. */
+.world-map .maplibregl-marker { position: absolute; top: 0; left: 0; }
+
+/* Selected location and selection ring on the map (same green as the globe). */
+.map-location { display: block; width: 14px; height: 14px; border: 2px solid #000; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(43, 227, 138, .25); }
+.map-ring { display: block; width: calc(var(--mark, 18px) + 16px); height: calc(var(--mark, 18px) + 16px); border: 2px solid rgba(255, 255, 255, .9); border-radius: 50%; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .map-ring { animation: map-ring 1.4s ease-out infinite; }
+  @keyframes map-ring { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .world-map, .globe-canvas { animation: none; transition: none; }
+}
+
+/* Projection switch */
+.projection-toggle { display: inline-flex; align-items: center; gap: 2px; }
+.projection-toggle .segmented { background: var(--overlay); }
+.projection-toggle-floating { position: absolute; top: 14px; left: 14px; z-index: 3; }
+.stage-toolbar .projection-toggle { pointer-events: auto; }
+
+@media (max-width: 860px), (orientation: landscape) and (max-height: 520px) and (max-width: 1100px) {
+  .projection-toggle-floating { top: auto; bottom: 10px; left: 10px; }
+  /* Below the projection warning, which can take two lines on phones. */
+  .world-map-note { top: 66px; left: 10px; right: 10px; max-width: none; }
+  .projection-toggle .segmented button { padding: 0 9px; }
+}
+
+/* Globe HTML markers: the wrapper carries the horizon fade (GlobeView). */
+.globe-html-item { display: block; line-height: 0; pointer-events: none; transition: opacity .12s linear; }
+/* The globe centres the wrapper on the point, as it centred the marker before. */
+.globe-html-item > * { display: block; pointer-events: auto; transform: none; }
+@media (prefers-reduced-motion: reduce) { .globe-html-item { transition: none; } }

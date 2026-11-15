@@ -1,0 +1,19 @@
+/* Wordmark animation (intro screen) */
+/* The planet outline draws itself once, then the graticule keeps turning slowly. */
+.wordmark-animated .planet-outline { stroke-dashoffset: var(--planet-length); animation: draw-planet 1.6s cubic-bezier(.65, 0, .35, 1) .25s forwards; }
+.wordmark-animated .planet-glyph > g:first-of-type { opacity: 0; animation: fade-in 1s var(--ease) 1.4s forwards; }
+.wordmark-animated .planet-marker { opacity: 0; animation: fade-in .6s var(--ease) 1.8s forwards; }
+.wordmark-animated .planet-marker-ring { transform-box: fill-box; transform-origin: center; animation: ping 2.8s ease-out 2.2s infinite; }
+.wordmark-animated .wordmark-alert circle, .wordmark-animated .wordmark-alert line { animation: alert-on .5s steps(2, jump-none) 1.6s 2 both; }
+
+
+@keyframes draw-planet { to { stroke-dashoffset: 0; } }
+@keyframes fade-in { to { opacity: 1; } }
+@keyframes ping { 0% { transform: scale(1); opacity: .9; } 80%, 100% { transform: scale(4.5); opacity: 0; } }
+@keyframes alert-on { 0% { opacity: .15; } 100% { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .wordmark-animated .planet-outline { stroke-dashoffset: 0; animation: none; }
+  .wordmark-animated .planet-glyph > g:first-of-type, .wordmark-animated .planet-marker { opacity: 1; animation: none; }
+  .planet-rotation { display: none; }
+}
