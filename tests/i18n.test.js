@@ -13,6 +13,9 @@ import { getHelpEntry, getHelpUi, listHelpTopics } from '../src/content/help/ind
 import * as evalEs from '../src/content/evaluation/es.js';
 import * as evalEn from '../src/content/evaluation/en.js';
 import { describeOrigins, originBadge } from '../src/content/evaluation/origins.js';
+import { GROUPS, CONFIDENCE_REASONS } from '../src/biodiversity/model.js';
+import { COUNTRIES, PRESET_REGIONS } from '../src/coverage/coverage.js';
+import { ECOSYSTEMS } from '../src/coverage/ecosystems.js';
 
 const SRC = new URL('../src', import.meta.url).pathname;
 const files = [];
@@ -56,6 +59,33 @@ Object.values(CATEGORIES).forEach(item => dynamicKeys.add(item.short));
 TEMPERATURE_BANDS.forEach(band => { dynamicKeys.add(band.label); dynamicKeys.add(band.description); });
 Object.values(SIM_LIMITS).forEach(limit => dynamicKeys.add(limit.unit));
 [0, 1, 2, 3, 45, 48, 51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 71, 73, 75, 77, 80, 81, 82, 85, 86, 95, 96, 99, 12345].forEach(c => dynamicKeys.add(describeWeatherCode(c)));
+// Biodiversity and ecological lab (0.22).
+Object.values(GROUPS).forEach(group => dynamicKeys.add(group.label));
+Object.values(CONFIDENCE_REASONS).forEach(key => dynamicKeys.add(key));
+COUNTRIES.forEach(country => dynamicKeys.add(country.name));
+PRESET_REGIONS.forEach(region => dynamicKeys.add(region.name));
+Object.values(ECOSYSTEMS).forEach(eco => { dynamicKeys.add(eco.name); dynamicKeys.add(eco.summary); dynamicKeys.add(eco.status); });
+fromConstants('ecosim/engine.js', 'reason');
+const objectValues = (file, constant) => {
+  const body = code[join(SRC, file)].match(new RegExp(`const ${constant} = (\\{[\\s\\S]*?\\n\\}|\\[[\\s\\S]*?\\n\\]);`))?.[1] ?? '';
+  for (const m of body.matchAll(/(?:^|[{,\s])'?([\w-]+)'?:\s*'((?:\\.|[^'])*)'/g)) if (m[1] !== 'id') dynamicKeys.add(m[2]);
+};
+objectValues('components/biodiversity/SpeciesCard.jsx', 'CATEGORY_LABELS');
+objectValues('components/biodiversity/SpeciesDetail.jsx', 'CONFIDENCE_LABEL');
+objectValues('sections/BiodiversitySection.jsx', 'GROUP_FILTER_LABEL');
+objectValues('sections/BiodiversitySection.jsx', 'CONSERVATION_FILTERS');
+for (const name of ['OUTCOME_LABELS', 'OUTCOME_HELP', 'UNCERTAINTY_LABELS', 'VARIABLE_LABELS', 'CONFIDENCE_LABELS', 'LOCAL_CHANGE_NOTES']) objectValues('components/ecosim/labels.js', name);
+// Impact panel (0.25): wording, evidence kinds, effect dimensions, thermal labels.
+for (const name of ['CONFIDENCE_TEXT', 'INFO_KINDS']) objectValues('ecosim/impact.js', name);
+fromConstants('ecosim/impact.js', 'label|effect|text');
+fromConstants('ecosim/effects.js', 'label|question');
+for (const name of ['METRIC_LABEL', 'PERFORMANCE_LABEL']) objectValues('components/ecosim/ThermalInfo.jsx', name);
+fromConstants('biodiversity/thermalTraits.js', 'extrapolatedLower|extrapolatedUpper');
+const globtherm = JSON.parse(readFileSync(new URL('../public/data/biodiversity/globtherm-colombia-v1.json', import.meta.url)));
+globtherm.entries.forEach(entry => { if (entry.reason) dynamicKeys.add(entry.reason); if (entry.note) dynamicKeys.add(entry.note); if (entry.lower?.reason) dynamicKeys.add(entry.lower.reason); });
+// Notes built from the curves file (thermalTraits.js): «Publicado como X; nombre aceptado actual: Y.»
+const tpcDoc = JSON.parse(readFileSync(new URL('../public/data/biodiversity/tpc-buckley2022-colombia-v1.json', import.meta.url)));
+tpcDoc.entries.filter(e => e.reportedName !== e.acceptedName).forEach(e => dynamicKeys.add(`Publicado como ${e.reportedName}; nombre aceptado actual: ${e.acceptedName}.`));
 dynamicKeys.add('Zona horaria no disponible');
 dynamicKeys.add('Ubicación seleccionada');
 

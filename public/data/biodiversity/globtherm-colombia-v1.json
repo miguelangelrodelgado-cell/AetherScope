@@ -1,0 +1,260 @@
+{
+ "schema": 2,
+ "id": "globtherm-colombia-v1",
+ "title": "GlobTherm — límites de tolerancia térmica medidos experimentalmente (subconjunto de especies con registros en Colombia)",
+ "citation": "Bennett, J. M. et al. (2018). GlobTherm, a global database on thermal tolerances for aquatic and terrestrial organisms. Scientific Data 5: 180022. https://doi.org/10.1038/sdata.2018.22",
+ "dataset": "https://doi.org/10.5061/dryad.1cv08 (copia en Zenodo, registro 4976423)",
+ "license": "CC0 1.0",
+ "extractedAt": "2026-11-25",
+ "method": "De las 2133 especies de GlobTherm se cotejaron con la taxonomía de GBIF (coincidencia exacta) las 1289 con un límite superior distinto de UTNZ; 40 tienen registros en Colombia. Se conservan aquí las terrestres o vegetales (las acuáticas se miden con temperatura del agua, no del aire). Solo las entradas con usable=true intervienen en el laboratorio ecológico. Límites inferiores (0.25): de las mismas filas de GlobTherm se copian tmin y su métrica (columnas tmin, min_metric, N, lat_min, long_min, REF_min); solo la métrica ctmin se trata como temperatura crítica mínima.",
+ "entries": [
+  {
+   "gbifKey": 5216933,
+   "acceptedName": "Rhinella marina",
+   "reportedName": "Bufo marinus",
+   "class": "Amphibia",
+   "ctmax": 41.8,
+   "metric": "ctmax",
+   "n": 55,
+   "reference": "Brattstrom 1968",
+   "measuredAt": {
+    "lat": 9.0,
+    "lon": -79.5,
+    "elevationM": 304.8
+   },
+   "usable": true,
+   "reason": null,
+   "note": "Publicado como Bufo marinus; nombre aceptado actual: Rhinella marina.",
+   "lower": {
+    "value": 11.0,
+    "metric": "LT50",
+    "n": 55,
+    "reference": "Brattstrom 1968",
+    "measuredAt": {
+     "lat": 9.0,
+     "lon": -79.5,
+     "elevationM": 304.8
+    },
+    "usable": false,
+    "reason": "Métrica LT50 (mortalidad del 50 %), no temperatura crítica mínima (CTmin)."
+   },
+   "acclimationC": 38,
+   "rampCPerMin": 1
+  },
+  {
+   "gbifKey": 10704158,
+   "acceptedName": "Dendropsophus molitor",
+   "reportedName": "Hyla labialis",
+   "class": "Amphibia",
+   "ctmax": 38.6,
+   "metric": "ctmax",
+   "n": 28,
+   "reference": "Mahoney & Hutchison 1969",
+   "measuredAt": {
+    "lat": 4.38,
+    "lon": -74.13,
+    "elevationM": 3050.0
+   },
+   "usable": true,
+   "reason": null,
+   "note": "Publicado como Hyla labialis (población de la sabana de Bogotá); la taxonomía actual de GBIF la asigna a Dendropsophus molitor.",
+   "lower": null,
+   "acclimationC": 25,
+   "rampCPerMin": 1
+  },
+  {
+   "gbifKey": 8186516,
+   "acceptedName": "Anolis lemurinus",
+   "reportedName": "Anolis lemurinus",
+   "class": "Squamata",
+   "ctmax": 37.3,
+   "metric": "ctmax",
+   "n": 9,
+   "reference": "vanBerkum 1986",
+   "measuredAt": {
+    "lat": 10.42,
+    "lon": -84.02,
+    "elevationM": 50.0
+   },
+   "usable": true,
+   "reason": null,
+   "lower": {
+    "value": 12.9,
+    "metric": "ctmin",
+    "n": 9,
+    "error": 0.3,
+    "errorType": "SE",
+    "reference": "vanBerkum 1986",
+    "measuredAt": {
+     "lat": 10.42,
+     "lon": -84.02,
+     "elevationM": 50.0
+    },
+    "usable": true,
+    "reason": null
+   },
+   "error": 0.46,
+   "errorType": "SE"
+  },
+  {
+   "gbifKey": 1427625,
+   "acceptedName": "Micrathyria aequalis",
+   "reportedName": "Micrathyria aequalis",
+   "class": "Insecta",
+   "ctmax": 45.4,
+   "metric": "ctmax",
+   "n": 13,
+   "reference": "May 1976",
+   "measuredAt": {
+    "lat": 9.16,
+    "lon": -79.83,
+    "elevationM": 0.0
+   },
+   "usable": true,
+   "reason": null,
+   "lower": null,
+   "acclimationC": 25,
+   "error": 1.59,
+   "errorType": "SD"
+  },
+  {
+   "gbifKey": 1316908,
+   "acceptedName": "Linepithema humile",
+   "reportedName": "Linepithema humile",
+   "class": "Insecta",
+   "ctmax": 37.7,
+   "metric": "ctmax",
+   "n": 500,
+   "reference": "Jumbam et al 2008ab",
+   "measuredAt": {
+    "lat": -33.92,
+    "lon": 18.87,
+    "elevationM": 136.0
+   },
+   "usable": true,
+   "reason": null,
+   "lower": {
+    "value": -0.1,
+    "metric": "ctmin",
+    "n": 500,
+    "reference": "Jumbam et al 2008ab",
+    "measuredAt": {
+     "lat": -33.92,
+     "lon": 18.87,
+     "elevationM": 136.0
+    },
+    "usable": true,
+    "reason": null,
+    "acclimationC": 20,
+    "rampCPerMin": 0.05
+   },
+   "acclimationC": 20,
+   "rampCPerMin": 0.05
+  },
+  {
+   "gbifKey": 5095942,
+   "acceptedName": "Conocephalus saltator",
+   "reportedName": "Conocephalus saltator",
+   "class": "Insecta",
+   "tmax": 50.0,
+   "metric": "LT100",
+   "n": 8,
+   "reference": "Scholander et al 1953",
+   "measuredAt": {
+    "lat": 9.2,
+    "lon": -79.8,
+    "elevationM": 35.0
+   },
+   "usable": false,
+   "reason": "Métrica LT100 (mortalidad), no temperatura crítica máxima (CTmax); no se usa para clasificar.",
+   "lower": null
+  },
+  {
+   "gbifKey": 2427977,
+   "acceptedName": "Phyllomedusa bicolor",
+   "reportedName": "Hyla bicolor",
+   "class": "Amphibia",
+   "ctmax": 41.4,
+   "metric": "ctmax",
+   "n": 18,
+   "reference": "Brattstrom 1970",
+   "measuredAt": {
+    "lat": -17.93,
+    "lon": 145.92,
+    "elevationM": 304.8
+   },
+   "usable": false,
+   "reason": "Homónimo: la medición se hizo en Australia (Litoria bicolor); GBIF asocia el nombre a Phyllomedusa bicolor, una especie amazónica. No se usa.",
+   "lower": null
+  },
+  {
+   "gbifKey": 6369603,
+   "acceptedName": "Sambucus mexicana",
+   "reportedName": "Sambucus mexicana",
+   "class": "Magnoliopsida",
+   "ctmax": 55.6,
+   "metric": "ctmax",
+   "n": 10,
+   "reference": "Knight & Ackerly 2002",
+   "measuredAt": {
+    "lat": 33.5,
+    "lon": -117.1,
+    "elevationM": 375.0
+   },
+   "usable": false,
+   "reason": "Tolerancia medida en tejido vegetal; el motor solo compara límites críticos de animales ectotermos terrestres con la temperatura del aire.",
+   "lower": null
+  },
+  {
+   "gbifKey": 3120755,
+   "acceptedName": "Artemisia californica",
+   "reportedName": "Artemisia californica",
+   "class": "Magnoliopsida",
+   "ctmax": 53.0,
+   "metric": "ctmax",
+   "n": 10,
+   "reference": "Knight & Ackerly 2002",
+   "measuredAt": {
+    "lat": 34.1,
+    "lon": -118.6,
+    "elevationM": 360.0
+   },
+   "usable": false,
+   "reason": "Tolerancia medida en tejido vegetal; el motor solo compara límites críticos de animales ectotermos terrestres con la temperatura del aire.",
+   "lower": null
+  },
+  {
+   "gbifKey": 5372392,
+   "acceptedName": "Vitis vinifera",
+   "reportedName": "Vitis vinifera",
+   "class": "Magnoliopsida",
+   "tmax": 47.5,
+   "metric": "LT50",
+   "n": 10,
+   "reference": "Bilger et al 1984",
+   "measuredAt": null,
+   "usable": false,
+   "reason": "Tolerancia medida en tejido vegetal; el motor solo compara límites críticos de animales ectotermos terrestres con la temperatura del aire.",
+   "lower": null
+  },
+  {
+   "gbifKey": 5284702,
+   "acceptedName": "Cedrus atlantica",
+   "reportedName": "Cedrus atlantica",
+   "class": "Pinopsida",
+   "ctmax": 51.0,
+   "metric": "ctmax",
+   "n": 5,
+   "reference": "Froux et al 2004",
+   "measuredAt": {
+    "lat": 42.49,
+    "lon": 2.25,
+    "elevationM": 770.0
+   },
+   "usable": false,
+   "reason": "Tolerancia medida en tejido vegetal; el motor solo compara límites críticos de animales ectotermos terrestres con la temperatura del aire.",
+   "lower": null
+  }
+ ],
+ "lowerExtractedAt": "2026-12-02"
+}

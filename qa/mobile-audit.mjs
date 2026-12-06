@@ -1,3 +1,4 @@
+// QA ONLY: runs against the QA preview build with stubs and synthetic fixtures (not part of the app).
 // Mobile audit of Predicciones NASA: thermal layer + warnings (QA preview, stubs).
 import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
 const [w = '390', h = '844', prefix = 'ma', shotsOnly = ''] = process.argv.slice(2);
@@ -7,7 +8,7 @@ const ctx = await b.newContext({ viewport: { width: +w, height: +h }, isMobile: 
 const p = await ctx.newPage();
 const errs = []; p.on('pageerror', e => errs.push('PAGEERROR ' + e)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
 const out = (k, v) => console.log(`${k}: ${typeof v === 'string' ? v : JSON.stringify(v)}`);
-const nav = async label => { const sel = (await p.locator('.app-nav-bottom').isVisible()) ? '.app-nav-bottom' : '.app-nav-top'; await p.click(`${sel} >> text=${label}`); await p.waitForTimeout(500); };
+const nav = async label => { const sel = (await p.locator('.app-nav-bottom').isVisible()) ? '.app-nav-bottom' : '.app-nav-top'; await p.click(`${sel} >> role=button[name=/${label}/]`); await p.waitForTimeout(500); };
 const tap = async sel => { const el = p.locator(sel).first(); await el.scrollIntoViewIfNeeded(); if (mobile) await el.tap(); else await el.click(); await p.waitForTimeout(350); };
 const state = () => p.evaluate(() => {
   const vis = el => { if (!el) return false; const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0; };

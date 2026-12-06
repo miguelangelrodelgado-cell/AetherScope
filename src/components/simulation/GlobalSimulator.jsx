@@ -1,5 +1,7 @@
 import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { FlaskConical, Pause, Play, RotateCcw } from 'lucide-react';
+import EcoImpactPanel from '../ecosim/EcoImpactPanel.jsx';
+import { localChangeFromGlobal } from '../../ecosim/impact.js';
 import { useI18n } from '../../i18n/index.jsx';
 import { formatNumber } from '../charts/scale.js';
 import { prefersReducedMotion } from '../GlobeView.jsx';
@@ -45,7 +47,7 @@ function SimLegend({ relation, compact = false }) {
  * «Planeta»: hypothetical global temperature change spread over latitude
  * bands with an illustrative pattern. Educational; not a model or forecast.
  */
-export default function GlobalSimulator({ onLayers, globeApi, modeSwitch }) {
+export default function GlobalSimulator({ onLayers, globeApi, modeSwitch, location = null }) {
   const { t, locale } = useI18n();
   const reduced = prefersReducedMotion();
   const [referenceId, setReferenceId] = useState(DEFAULTS.referenceId);
@@ -69,6 +71,8 @@ export default function GlobalSimulator({ onLayers, globeApi, modeSwitch }) {
   const level = toPreindustrial(shown, referenceId);              // above 1850–1900
   const changes = useMemo(() => bandChanges(shown, deferredContrast), [shown, deferredContrast]);
   const range = [Math.min(...changes), Math.max(...changes)];
+  // 0.25: local change at the chosen point for «Impacto ecológico».
+  const localChange = useMemo(() => (location ? localChangeFromGlobal({ shown, contrast: deferredContrast, referenceId, latitude: location.latitude }) : null), [location?.latitude, shown, deferredContrast, referenceId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { globeApi.current?.view?.({ lat: 25, lng: 0, altitude: 2.4 }); }, [globeApi]);
 
@@ -232,6 +236,12 @@ export default function GlobalSimulator({ onLayers, globeApi, modeSwitch }) {
           </ul>
           <p className="fine-print">{t('La temperatura global es un promedio: cada región cambia de forma distinta. Sobre la tierra el calentamiento es mayor que sobre el océano, y el Ártico se calienta varias veces más que la media. Para cambios regionales con base en datos, consulta Predicciones NASA.')}</p>
         </section>
+
+        <EcoImpactPanel
+          location={location}
+          change={localChange}
+          scenario={t('Escenario: {value} °C global {relation} en {year}, contraste regional {contrast} %.', { value: signed(shown), relation, year, contrast: Math.round(deferredContrast * 100) })}
+        />
 
         <details className="source-method">
           <summary>{t('Cómo se calcula y limitaciones')}</summary>

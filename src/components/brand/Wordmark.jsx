@@ -42,8 +42,8 @@ export default function Wordmark({ size = 64, animated = false, title = 'AetherS
           return (
             <g key={index} transform={`translate(${item.x} 0)`} className="wordmark-alert">
               <path d={alert.legs} fill="none" stroke="var(--wm-letter, #fff)" strokeWidth={STROKE} strokeLinejoin="round" />
-              <line {...alert.bar} stroke="var(--wm-alert, #ffb020)" strokeWidth={STROKE - 1} strokeLinecap="round" />
-              <circle {...alert.dot} fill="var(--wm-alert, #ffb020)" />
+              <line {...alert.bar} stroke="var(--wm-alert, #e8c35a)" strokeWidth={STROKE - 1} strokeLinecap="round" />
+              <circle {...alert.dot} fill="var(--wm-alert, #e8c35a)" />
             </g>
           );
         }

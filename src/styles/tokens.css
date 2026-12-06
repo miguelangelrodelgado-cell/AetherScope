@@ -1,33 +1,43 @@
-/* AetherScope design tokens.
-   Archivo (variable width axis) carries the UI; the wide cut echoes the
-   wordmark. Loaded from Google Fonts as in v0.8.0; system fonts are the fallback. */
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap');
+/* AetherScope design tokens — «instrumento de campo» (0.23).
+   Graphite instead of black, sage instead of neon green, a serif for titles
+   and scientific figures (Newsreader, optical sizes) and Archivo for the
+   interface (it also draws the wordmark). Depth comes from surface lightness,
+   not from borders or shadows. Data colours (thermal ramps, scenarios,
+   evaluation classes) are unchanged: they carry scientific meaning.
+   Fonts from Google Fonts as before; system fonts are the fallback. */
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=Newsreader:opsz,wght@6..72,400..600&display=swap');
 
 :root {
-  /* Base */
-  --void: #000000;          /* main background */
-  --surface: #0a0c0b;       /* panels */
-  --surface-2: #111413;     /* raised: cards, inputs */
-  --surface-3: #191d1b;     /* pressed / selected neutral */
-  --overlay: #050606;       /* controls floating over the globe: opaque, no blur */
-  --line: #1e2422;
-  --line-strong: #2e3633;
-  --text: #ffffff;
-  --text-2: #b8c0bc;
-  --text-3: #8a938f;        /* ≥ 6:1 on black: fine print stays legible */
+  /* Surfaces: each step is a little lighter (depth by lightness). */
+  --void: #17191a;          /* graphite: page background */
+  --surface: #1c1f20;       /* sheets and side panels */
+  --surface-2: #232728;     /* raised: cards, inputs, controls */
+  --surface-3: #2c3132;     /* pressed / selected neutral */
+  --overlay: rgba(31, 34, 35, 0.94); /* controls floating over the globe (solid enough to read, no blur) */
+  --line: #2a2f30;          /* hairlines between groups */
+  --line-strong: #383e3f;   /* outlines of inputs and data tables */
+  --text: #ecede8;          /* bone */
+  --text-2: #aeb4b0;
+  --text-3: #929995;        /* ≥ 4.7:1 on every surface */
 
-  /* Identity */
-  --green: #2be38a;         /* AetherScope bright green */
-  --emerald: #10b26a;       /* emerald, pressed/secondary */
-  --green-hover: #5cf0a8;
-  --green-wash: rgba(43, 227, 138, 0.1);
-  --green-line: rgba(43, 227, 138, 0.5); /* outline of the selected control */
-  --amber: #ffb020;         /* warnings and alerts */
-  --amber-wash: rgba(255, 176, 32, 0.1);
-  --error: #ff7a45;
-  --error-wash: rgba(255, 122, 69, 0.1);
+  /* Identity and interaction */
+  --green: #8bd49a;         /* sage */
+  --emerald: #5fae73;       /* pressed */
+  --green-hover: #a8e3b4;
+  --green-ink: #10261a;     /* text on sage fills */
+  --green-wash: rgba(139, 212, 154, 0.12);
+  --green-line: rgba(139, 212, 154, 0.45);
 
-  /* Data colours: only where they carry meaning */
+  /* Scientific states */
+  --amber: #e8c35a;         /* attention, hypothetical simulation */
+  --amber-wash: rgba(232, 195, 90, 0.1);
+  --amber-ink: #f3dc9c;
+  --error: #ea868d;         /* coral: errors and critical states */
+  --error-wash: rgba(234, 134, 141, 0.1);
+  --error-ink: #f6c3c6;
+  --info: #8fbde3;
+
+  /* Data colours: only where they carry meaning (unchanged since 0.10) */
   --c-temp-max: #ff7a52;
   --c-temp-mean: #f2f4f3;
   --c-temp-min: #6cbcff;
@@ -44,26 +54,39 @@
   --wm-planet: var(--green);
   --wm-alert: var(--amber);
 
-  /* Type */
+  /* Type: Archivo for the interface, Newsreader for titles and figures. */
   --font: 'Archivo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --fs-xs: 0.75rem;
-  --fs-sm: 0.8125rem;
-  --fs-md: 0.9375rem;
-  --fs-lg: 1.125rem;
-  --fs-xl: 1.5rem;
-  --fs-2xl: 2.25rem;
+  --font-display: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --fs-xs: 0.75rem;     /* 12: fine print, never smaller */
+  --fs-sm: 0.8125rem;   /* 13: labels */
+  --fs-md: 0.9375rem;   /* 15: body */
+  --fs-lg: 1.0625rem;   /* 17 */
+  --fs-xl: 1.375rem;    /* 22: panel titles (serif) */
+  --fs-2xl: 2rem;       /* 32: section titles (serif) */
+  --fs-3xl: 2.75rem;    /* 44: hero figures (serif) */
   --wide: 112%;
+  --figures: lining-nums tabular-nums;
 
-  /* Shape and space */
-  --r-sm: 6px;   /* inner elements */
-  --r-md: 8px;   /* controls */
-  --r-lg: 12px;  /* cards and floating panels */
-  --shadow-pop: 0 18px 48px rgba(0, 0, 0, 0.65);
-  --topbar: 60px;
-  --rail: 368px;
-  --panel: 392px;     /* side panel of Predicciones / Simulación */
+  /* Space (4 px base) */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-10: 40px;
+
+  /* Shape: small radii inside, larger ones for sheets and the floating dock. */
+  --r-sm: 6px;    /* chips, inner elements */
+  --r-md: 10px;   /* controls */
+  --r-lg: 14px;   /* cards and floating panels */
+  --r-xl: 22px;   /* sheets on phones, floating dock */
+  --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.45);
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.35);
+
+  /* Layout */
+  --topbar: 64px;
+  --rail: 376px;
+  --panel: 400px;     /* side panel of Predicciones / Simulación */
   --dock: 128px;      /* year selector height */
-  --bottom-nav: 64px; /* phone tab bar */
-  --globe-h: 56svh;   /* globe height on phones */
+  --bottom-nav: 64px; /* phone floating dock height */
+  --dock-gap: 10px;   /* gap between the floating dock and the screen edge */
+  --globe-h: 52svh;   /* globe height on phones */
+  /* Space the content keeps free under the floating dock on phones. */
+  --nav-clearance: calc(var(--bottom-nav) + 2 * var(--dock-gap) + env(safe-area-inset-bottom));
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }

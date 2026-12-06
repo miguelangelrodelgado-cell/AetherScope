@@ -1,0 +1,270 @@
+/* Biodiversity and ecological lab (0.22), «instrumento de campo» styling (0.23).
+   Full pages like «Noticias»: the globe is hidden and paused. Sage for
+   interaction, amber only for threat categories, stress and simulation notices. */
+.intro-done.section-biodiversity .globe-layer,
+.intro-done.section-ecolab .globe-layer { visibility: hidden; }
+
+.eco-page {
+  position: relative; z-index: 2; pointer-events: auto;
+  max-width: 1240px; min-height: calc(100svh - var(--topbar)); margin: 0 auto;
+  padding: 40px clamp(16px, 4vw, 48px) 80px;
+  display: grid; gap: 22px; align-content: start;
+  animation: section-in .32s var(--ease) both;
+}
+.eco-head { display: grid; gap: 14px; }
+.eco-heading { display: flex; gap: 16px; align-items: flex-start; max-width: 820px; }
+.eco-heading h2 { font-size: var(--fs-2xl); line-height: 1.1; }
+.eco-lede { max-width: 66ch; margin-top: 8px; color: var(--text-2); font-size: var(--fs-md); line-height: 1.6; }
+.eco-muted { color: var(--text-3); }
+.eco-small { font-size: var(--fs-xs); }
+.eco-block { display: block; margin-top: 4px; }
+.eco-plain { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+
+/* Selects and inputs shared by the two pages */
+.eco-page select.text-input, .eco-page input.text-input {
+  height: 42px; width: 100%; min-width: 0; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-md);
+  background: var(--surface-2); color: var(--text); font-size: var(--fs-sm); transition: border-color .15s;
+}
+.eco-page select.text-input:hover, .eco-page input.text-input:hover { border-color: var(--line-strong); }
+.eco-page select.text-input:focus-visible, .eco-page input.text-input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px var(--green-wash); }
+.eco-page select.text-input option { background: var(--surface-2); }
+
+/* Coverage and region: one sheet with the country tiles and the area pickers. */
+.eco-region { display: grid; gap: 16px; padding: 20px 22px; border: 0; border-radius: var(--r-xl); background: var(--surface); }
+.eco-coverage { display: grid; gap: 10px; }
+.eco-coverage .field-label { display: inline-flex; align-items: center; gap: 6px; }
+.eco-countries { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.eco-countries li { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 6px 0 12px; border: 0; border-radius: var(--r-md); background: var(--surface-2); color: var(--text-2); font-size: var(--fs-sm); }
+.eco-countries li.is-available { background: var(--green-wash); color: var(--text); box-shadow: inset 0 0 0 1px var(--green-line); }
+.eco-countries li.is-soon { color: var(--text-3); }
+.eco-country-status { padding: 2px 7px; border-radius: var(--r-sm); background: var(--surface-3); color: var(--text-3); font-size: var(--fs-xs); }
+.eco-countries li.is-available .eco-country-status { background: var(--green); color: var(--green-ink); font-weight: 600; }
+.eco-region-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.eco-ecosystem { max-width: 90ch; padding: 14px 16px; border: 0; border-left: 3px solid var(--green); border-radius: 0 var(--r-md) var(--r-md) 0; background: var(--surface); color: var(--text-2); font-size: var(--fs-sm); line-height: 1.6; }
+.eco-ecosystem b { color: var(--text); font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 500; }
+
+/* Filters */
+.eco-filters { display: grid; gap: 14px; }
+.eco-filter-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.eco-select { min-width: 220px; flex: 1 1 260px; }
+.eco-search { flex: 2 1 320px; }
+.eco-search-box { position: relative; display: block; }
+.eco-search-box svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-3); }
+.eco-search-box input.text-input { padding-left: 36px; }
+.eco-results-title { margin-top: 6px; font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 500; line-height: 1.25; scroll-margin-top: calc(var(--topbar) + 12px); }
+
+/* Species cards: the photo leads, the name follows in the serif. */
+.eco-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.eco-card { display: grid; grid-template-rows: auto 1fr; overflow: hidden; border: 0; border-radius: var(--r-lg); background: var(--surface); transition: background-color .15s; }
+.eco-card:not(.is-loading):hover { background: var(--surface-2); }
+.eco-card-body { display: grid; gap: 8px; align-content: start; padding: 14px 16px 16px; }
+.eco-card-title { font-family: var(--font-display); font-size: 1.25rem; font-weight: 500; line-height: 1.2; }
+.eco-sci { color: var(--text-2); font-size: var(--fs-sm); }
+.eco-card-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--text-3); font-size: var(--fs-xs); }
+.eco-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+.eco-evidence-chip { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); font-size: var(--fs-xs); }
+.eco-evidence-chip svg { color: var(--green); }
+.eco-card-open { justify-self: start; margin-top: 6px; }
+.eco-photo { position: relative; margin: 0; background: var(--surface-2); }
+.eco-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.eco-photo-card { aspect-ratio: 4 / 3; }
+.eco-photo-detail { max-height: 380px; aspect-ratio: 16 / 10; border-radius: var(--r-lg); overflow: hidden; }
+.eco-photo figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 10px 6px; background: linear-gradient(transparent, rgba(16, 18, 19, .88)); color: var(--text-2); font-size: var(--fs-xs); line-height: 1.35; }
+.eco-photo figcaption a { color: var(--text); }
+.eco-photo-empty { display: grid; place-content: center; justify-items: center; gap: 8px; padding: 12px; color: var(--text-3); font-size: var(--fs-xs); text-align: center; }
+.eco-photo-empty svg { color: var(--surface-3); width: 32px; height: 32px; }
+.eco-skeleton { background: linear-gradient(90deg, var(--surface-2), var(--surface-3), var(--surface-2)); background-size: 200% 100%; animation: eco-shimmer 1.4s linear infinite; }
+.eco-skeleton-line { display: block; height: 12px; border-radius: 4px; }
+.eco-skeleton-line.short { width: 60%; }
+@keyframes eco-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .eco-skeleton { animation: none; } }
+
+/* Conservation categories: severity shown by text AND tone (not by colour only). */
+.eco-cat { display: inline-flex; align-items: center; gap: 5px; min-height: 24px; padding: 0 8px; border: 0; border-radius: var(--r-sm); background: var(--surface-2); font-size: var(--fs-xs); color: var(--text-2); }
+.eco-card .eco-cat { background: var(--surface-3); }
+.eco-cat b { color: var(--text); font-size: var(--fs-xs); }
+.eco-cat-scope { color: var(--text-3); }
+.eco-cat-CR, .eco-cat-EN, .eco-cat-VU, .eco-card .eco-cat-CR, .eco-card .eco-cat-EN, .eco-card .eco-cat-VU { background: var(--amber-wash); }
+.eco-cat-CR b, .eco-cat-EN b, .eco-cat-VU b { color: var(--amber); }
+.eco-cat-label { color: var(--text-2); }
+
+.eco-pager { display: flex; align-items: center; justify-content: center; gap: 16px; color: var(--text-2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.eco-sources { display: grid; gap: 6px; max-width: 100ch; padding-top: 16px; border-top: 1px solid var(--line); }
+
+/* Species sheet */
+.eco-dialog { width: min(780px, calc(100vw - 24px)); max-height: calc(100svh - 32px); padding: 0; border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--surface); color: var(--text); box-shadow: var(--shadow-pop); }
+.eco-dialog::backdrop { background: rgba(10, 11, 12, .72); }
+.eco-dialog-head { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 20px 22px 14px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.eco-dialog-head h2 { font-size: 1.75rem; line-height: 1.15; }
+.eco-dialog-body { display: grid; gap: 22px; padding: 20px 22px 28px; }
+.eco-sheet { display: grid; gap: 10px; }
+.eco-sheet h3 { font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 500; color: var(--text); }
+.eco-dl { display: grid; grid-template-columns: minmax(150px, 34%) minmax(0, 1fr); gap: 8px 16px; margin: 0; font-size: var(--fs-sm); }
+.eco-dl dt { color: var(--text-3); }
+.eco-dl dd { margin: 0; color: var(--text-2); overflow-wrap: anywhere; }
+.eco-conf { font-weight: 600; color: var(--text); }
+.eco-conf-low { color: var(--amber); }
+
+/* Ecological lab */
+.eco-prepare, .eco-baseline, .eco-controls { display: grid; gap: 12px; padding: 20px 22px; border: 0; border-radius: var(--r-xl); background: var(--surface); }
+.eco-prepare h3, .eco-baseline h3, .eco-controls h3, .eco-results h3, .eco-alerts h3, .eco-glossary h3 { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 500; line-height: 1.2; }
+.eco-glossary h3 { font-size: var(--fs-lg); }
+.eco-prepare p { max-width: 80ch; color: var(--text-2); font-size: var(--fs-sm); line-height: 1.6; }
+.eco-prepare .primary-button { justify-self: start; }
+.eco-baseline .eco-dl dd { color: var(--text); font-family: var(--font-display); font-size: var(--fs-md); font-variant-numeric: var(--figures); }
+.eco-slider { display: grid; gap: 6px; font-size: var(--fs-sm); color: var(--text-2); }
+.eco-slider b { color: var(--text); font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 500; font-variant-numeric: var(--figures); }
+.eco-slider input[type="range"] { width: 100%; }
+.eco-year { flex: 2 1 280px; }
+/* State counts double as filters: big serif figures. */
+.eco-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.eco-state-box { display: grid; gap: 4px; justify-items: start; padding: 16px 18px; border: 1px solid transparent; border-radius: var(--r-lg); background: var(--surface); color: var(--text-2); text-align: left; cursor: pointer; font: inherit; transition: border-color .15s, background-color .15s; }
+.eco-state-box:hover { background: var(--surface-2); }
+.eco-state-box b { color: var(--text); font-family: var(--font-display); font-size: var(--fs-3xl); font-weight: 400; font-variant-numeric: var(--figures); line-height: 1; }
+.eco-state-box span { font-size: var(--fs-sm); }
+.eco-state-box[aria-pressed="true"] { border-color: var(--green-line); background: var(--surface-2); }
+.eco-state-box:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.eco-state-box.eco-state-stress b { color: var(--amber); }
+.eco-state-box.eco-state-high b { color: var(--error); }
+.eco-state-box.eco-state-insufficient b { color: var(--text-3); }
+.eco-lab-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 20px; align-items: start; }
+.eco-results { display: grid; gap: 10px; }
+.eco-rows { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.eco-row { padding: 12px 0; border-top: 1px solid var(--line); }
+.eco-row-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.eco-row-name { color: var(--text); font-size: var(--fs-md); }
+.eco-row details { margin-top: 6px; }
+.eco-row summary { color: var(--text-2); font-size: var(--fs-xs); cursor: pointer; }
+.eco-row summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.eco-row details ul { margin-top: 8px; padding-left: 2px; color: var(--text-2); }
+.eco-state { display: inline-flex; align-items: center; min-height: 24px; padding: 0 9px; border: 0; border-radius: var(--r-sm); background: var(--surface-2); font-size: var(--fs-xs); font-weight: 600; color: var(--text-2); }
+.eco-state.eco-state-stable { color: var(--green); background: var(--green-wash); }
+.eco-state.eco-state-stress { color: var(--amber); background: var(--amber-wash); }
+.eco-state.eco-state-high { color: var(--error-ink); background: var(--error-wash); box-shadow: inset 0 0 0 1px rgba(234, 134, 141, .45); }
+.eco-state.eco-state-insufficient { color: var(--text-3); background: transparent; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.eco-alerts { position: sticky; top: calc(var(--topbar) + 16px); display: grid; gap: 12px; max-height: calc(100svh - var(--topbar) - 32px); overflow: auto; padding: 18px 20px; border: 0; border-radius: var(--r-xl); background: var(--surface); scrollbar-width: thin; scrollbar-color: var(--surface-3) transparent; }
+.eco-alerts h3 { display: flex; align-items: center; gap: 8px; }
+.eco-alerts h3 svg { color: var(--amber); }
+.eco-alert { padding: 10px 12px; border-left: 3px solid var(--line-strong); border-radius: 0 var(--r-md) var(--r-md) 0; background: var(--surface-2); color: var(--text-2); font-size: var(--fs-sm); line-height: 1.5; }
+.eco-alert.is-worse { border-left-color: var(--amber); }
+.eco-alert.is-better { border-left-color: var(--green); }
+.eco-alert b { color: var(--text); }
+.eco-alert-tag { display: inline-block; margin-right: 6px; padding: 1px 7px; border: 0; border-radius: var(--r-sm); background: var(--amber-wash); color: var(--amber); font-size: var(--fs-xs); font-weight: 600; }
+.eco-glossary { display: grid; gap: 10px; padding-top: 8px; }
+
+/* Tablets */
+@media (max-width: 1100px) {
+  .eco-summary b { font-size: 2.25rem; }
+}
+
+/* Phones: species become compact rows (photo left, text right), so a screen
+   shows several species instead of one tall card. */
+@media (max-width: 860px), (orientation: landscape) and (max-height: 520px) and (max-width: 1100px) {
+  .eco-page { padding: 24px 16px calc(var(--nav-clearance) + 24px); gap: 18px; }
+  .eco-heading h2 { font-size: 1.75rem; }
+  .eco-region { padding: 16px; border-radius: var(--r-lg); }
+  .eco-countries { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; }
+  .eco-countries::-webkit-scrollbar { display: none; }
+  .eco-countries li { flex: none; }
+  .eco-region-row { grid-template-columns: minmax(0, 1fr); }
+  .eco-lab-grid { grid-template-columns: minmax(0, 1fr); }
+  .eco-alerts { position: static; max-height: none; }
+  .eco-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .eco-state-box { padding: 12px 14px; }
+  .eco-state-box b { font-size: 2rem; }
+  .eco-dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .eco-dl dd { margin-bottom: 8px; }
+  .eco-prepare, .eco-baseline, .eco-controls { padding: 16px; border-radius: var(--r-lg); }
+  .eco-dialog { width: 100vw; max-width: none; max-height: 92svh; margin: auto 0 0; border-radius: var(--r-xl) var(--r-xl) 0 0; border-bottom: 0; }
+  .eco-dialog-head { padding: 16px 16px 12px; }
+  .eco-dialog-head h2 { font-size: 1.5rem; }
+  .eco-dialog-body { padding: 16px 16px 24px; }
+}
+@media (max-width: 600px) {
+  .eco-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .eco-card { grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: none; min-height: 132px; }
+  .eco-card .eco-photo-card { aspect-ratio: auto; height: 100%; }
+  /* The photo credit stays visible (licences require it), compacted over the photo. */
+  .eco-card .eco-photo figcaption { padding: 16px 6px 5px; font-size: 11px; line-height: 1.25; overflow-wrap: anywhere; }
+  .eco-card .eco-photo-empty span { display: none; }
+  .eco-card-body { gap: 6px; padding: 12px 14px; }
+  .eco-card-title { font-size: 1.125rem; }
+  .eco-card-open { min-height: 34px; margin-top: 2px; padding: 0 12px; }
+}
+
+/* Download state and storage (0.24): quiet text, existing visual system. */
+.eco-progress { display: grid; gap: 2px; font-variant-numeric: tabular-nums; }
+.eco-review { display: grid; gap: 8px; justify-items: start; }
+.eco-storage { display: grid; gap: 8px; }
+.eco-storage summary { color: var(--green); }
+.eco-storage p { margin-top: 6px; }
+.eco-storage-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.eco-card.has-error .eco-skeleton { animation: none; }
+.eco-description { max-width: 72ch; color: var(--text-2); font-size: var(--fs-md); line-height: 1.6; }
+
+/* ---- 0.25: six outcomes (lab and «Impacto ecológico») ----------------------
+   One hue ramp, from sage (stable) through amber to the error red, so the
+   order of severity reads without the labels; 'insufficient' stays neutral. */
+:root {
+  --outcome-stable: var(--green);
+  --outcome-moderate: color-mix(in srgb, var(--amber) 55%, var(--text-2));
+  --outcome-outside: var(--amber);
+  --outcome-stress: color-mix(in srgb, var(--amber) 45%, var(--error));
+  --outcome-incompatible: var(--error);
+  --outcome-insufficient: var(--text-3);
+}
+.eco-summary { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.eco-state-box[class*="eco-outcome-"] b { color: var(--outcome-color, var(--text)); }
+.eco-outcome-stable { --outcome-color: var(--outcome-stable); }
+.eco-outcome-moderate { --outcome-color: var(--outcome-moderate); }
+.eco-outcome-outside { --outcome-color: var(--outcome-outside); }
+.eco-outcome-stress { --outcome-color: var(--outcome-stress); }
+.eco-outcome-incompatible { --outcome-color: var(--outcome-incompatible); }
+.eco-outcome-insufficient { --outcome-color: var(--outcome-insufficient); }
+.eco-state[class*="eco-outcome-"] { color: var(--outcome-color); background: color-mix(in srgb, var(--outcome-color) 12%, transparent); }
+.eco-state.eco-outcome-incompatible { color: var(--error-ink); box-shadow: inset 0 0 0 1px rgba(234, 134, 141, .45); }
+.eco-state.eco-outcome-insufficient { background: transparent; box-shadow: inset 0 0 0 1px var(--line-strong); }
+@media (max-width: 1100px) {
+  .eco-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 860px), (orientation: landscape) and (max-height: 520px) and (max-width: 1100px) {
+  .eco-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---- 0.25: «Impacto ecológico» inside Simulación ---------------------------
+   Lives in the narrow simulator panel: one column, compact rows, the counts
+   as a three-column grid of filters. Colours come from the outcome ramp. */
+.eco-impact { display: grid; gap: 10px; margin: 14px 0 4px; padding: 16px; border-radius: var(--r-lg); background: var(--surface-2); }
+.eco-impact-head { display: flex; align-items: center; gap: 8px; color: var(--green); }
+.eco-impact-head h3 { color: var(--text); font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 500; }
+.eco-impact .secondary-button { background: var(--surface-3); justify-self: start; }
+.eco-impact-body { display: grid; gap: 12px; }
+.eco-impact-zone { display: grid; gap: 6px; }
+.eco-impact-change { display: grid; gap: 4px; padding: 10px 12px; border-left: 3px solid var(--amber); border-radius: 0 var(--r-md) var(--r-md) 0; background: var(--amber-wash); color: var(--text-2); font-size: var(--fs-sm); }
+.eco-impact-change b { color: var(--text); }
+.eco-impact-change ul { gap: 2px; }
+.eco-info-kind { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: var(--r-sm); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--text-3); font-size: var(--fs-xs); font-weight: 600; vertical-align: 1px; }
+.eco-impact-prepare { display: grid; gap: 8px; }
+.eco-impact-prepare .primary-button, .eco-impact-prepare .secondary-button { justify-self: start; }
+.eco-impact-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.eco-impact-count { display: grid; gap: 2px; align-content: start; min-height: 64px; padding: 8px 10px; border: 1px solid transparent; border-radius: var(--r-md); background: var(--surface-3); color: var(--text-2); font: inherit; font-size: var(--fs-xs); line-height: 1.25; text-align: left; cursor: pointer; }
+.eco-impact-count b { color: var(--outcome-color, var(--text)); font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 400; font-variant-numeric: var(--figures); line-height: 1.1; }
+.eco-impact-count[aria-pressed="true"] { border-color: var(--green-line); }
+.eco-impact-count:focus-visible, .eco-impact-open:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.eco-impact-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.eco-impact-row { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.eco-impact-thumb { width: 48px; height: 48px; border-radius: var(--r-md); object-fit: cover; background: var(--surface-3); }
+.eco-impact-thumb.is-empty { display: grid; place-items: center; color: var(--text-3); }
+.eco-impact-main { display: grid; gap: 3px; justify-items: start; min-width: 0; }
+.eco-impact-open { display: grid; gap: 1px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.eco-impact-open:hover .eco-impact-name { color: var(--green); }
+.eco-impact-name { font-size: var(--fs-md); }
+.eco-impact-main .eco-credit { color: var(--text-3); }
+.eco-impact-main .eco-credit a { color: inherit; }
+.eco-impact-sheet { padding: 14px 16px; border-radius: var(--r-lg); background: var(--surface-2); }
+.eco-impact-sheet h3 { display: flex; align-items: center; gap: 8px; }
+.eco-impact-sheet h4 { margin-top: 6px; color: var(--text); font-size: var(--fs-sm); font-weight: 600; }
+.eco-impact-outcome { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.eco-warn { color: var(--amber-ink); }
+.eco-evidence li, .eco-future li { color: var(--text-2); }
+.eco-thermal .eco-dl dd b { color: var(--text); font-variant-numeric: var(--figures); }

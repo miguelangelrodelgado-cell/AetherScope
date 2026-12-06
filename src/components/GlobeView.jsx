@@ -332,7 +332,7 @@ const GlobeView = forwardRef(function GlobeView({
     lat: selectedLocation.latitude,
     lng: selectedLocation.longitude,
     label: `<div class="globe-tooltip">${escapeHtml(t(selectedLocation.name))}</div>`,
-    color: '#2be38a',
+    color: '#8bd49a',
     altitude: 0.02,
     radius: 0.16,
     isMarker: true
@@ -341,7 +341,7 @@ const GlobeView = forwardRef(function GlobeView({
   const points = useMemo(() => [...(layers.points ?? EMPTY), ...marker], [layers.points, marker]);
   const rings = useMemo(() => [
     ...(layers.rings ?? EMPTY),
-    ...(reduced ? EMPTY : marker.map(m => ({ ...m, color: t => `rgba(43,227,138,${Math.max(0, 1 - t)})`, maxR: 2.6, speed: 1.4, period: 1600 })))
+    ...(reduced ? EMPTY : marker.map(m => ({ ...m, color: t => `rgba(139,212,154,${Math.max(0, 1 - t)})`, maxR: 2.6, speed: 1.4, period: 1600 })))
   ], [layers.rings, marker, reduced]);
 
   return (
@@ -356,7 +356,7 @@ const GlobeView = forwardRef(function GlobeView({
         globeImageUrl={GLOBE_TEXTURES[texture]?.url ?? GLOBE_TEXTURES.satellite.url}
         bumpImageUrl={preset.bumpMap ? TOPOLOGY_TEXTURE : null}
         showAtmosphere={preset.atmosphere}
-        atmosphereColor="#4fe3a4"
+        atmosphereColor="#7fc99a"
         atmosphereAltitude={0.13}
         showGraticules
         pointsData={points}

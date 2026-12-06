@@ -37,6 +37,8 @@ export function summarizeOrigins(records) {
     staticGenerated: dates(fromStatic.map(r => r.origin.generatedAt)),
     staticFromBrowser: fromStatic.filter(r => r.loadedFrom === 'browser').length,
     threddsNow: now.length,
+    // Of those, read from NASA by this site's server (/api/nex-annual).
+    threddsViaServer: now.filter(r => r.origin?.via === 'server').length,
     threddsEarlier: earlier.length,
     threddsEarlierDates: dates(earlier.map(r => r.origin.fetchedAt)),
     // Records stored by versions before 0.13 have no origin field.

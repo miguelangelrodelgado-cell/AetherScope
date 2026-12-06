@@ -1,5 +1,112 @@
 # Historial de cambios
 
+## 0.25.0-rc.1 — 2 de diciembre de 2026 (candidata)
+
+Integración del simulador climático con la biodiversidad. No cambia ninguna consulta NCSS ni OPeNDAP de NASA, ninguna consulta de GBIF, iNaturalist o SiB Colombia, ni el funcionamiento de los simuladores «Planeta» y «Región local». Método en `docs/LABORATORIO-ECOLOGICO.md`.
+
+### Simulación
+- Panel **«Impacto ecológico»** en los dos modos: cambio local del escenario en el punto elegido (con notas sobre lo que no se puede traducir), zona de especies de 10, 25 o 50 km, recuentos por resultado, filtro por grupo taxonómico, lista con foto y atribución, ficha por especie con el resultado, la información térmica, la confianza, las fuentes y el tipo de cada dato (observado, modelado, hipotético). Solo Colombia; el resto, «Próximamente».
+- En «Región local», la humedad solo se aplica a las especies cuando el usuario mueve su control; la precipitación del simulador (mm/día) no se usa.
+- El cuerpo del panel se carga solo al abrirlo; la evaluación usa valores diferidos; 30 especies por página.
+
+### Motor ecológico (compartido con el Laboratorio)
+- Seis resultados: relativamente estable, cambio moderado, fuera del intervalo documentado, posible estrés térmico, posible incompatibilidad con límites fisiológicos conocidos, evidencia insuficiente. Los cuatro estados de 0.24 se siguen calculando.
+- Cambios menores o iguales a la tolerancia (0,5 °C) nunca cruzan un umbral; más de 6 °C se marca como escenario extremo y se evalúa especie por especie.
+- Límite fisiológico y envolvente se evalúan juntos en temperatura; la temperatura habitual del lugar nunca actúa como límite; enfriamiento sin comparación de límite inferior (no hay mínimas diarias en el clima de referencia).
+- Confianza (media o baja, nunca alta) y margen de seguridad térmica.
+- La preparación incluye, además de las 120 especies con más registros, todas las de la zona con datos térmicos documentados (medido: ninguna de las 120 más registradas de cinco zonas reales tiene límite documentado).
+- Registro de efectos futuros (reproducción, actividad, alimento, estrés hídrico, distribución, interacciones), todos «sin modelo integrado».
+- El Laboratorio muestra los seis resultados.
+
+### Datos
+- GlobTherm: límites inferiores de las mismas filas (2 CTmin utilizables; 1 LT50 marcado como no utilizable), pretratamiento, rampa y error.
+- Nuevo subconjunto CC0 de curvas de rendimiento térmico (Buckley, Huey y Kingsolver 2022): 29 especies con registros en Colombia; 6 lagartos añaden un CTmax medido utilizable; los límites de insectos son extrapolados y no se usan para clasificar. Temperatura óptima solo de esta fuente.
+- La ficha de especie muestra «Información térmica documentada».
+
+### Pruebas
+- `tests/ecoimpact.test.js` (18) y una prueba nueva de preparación en `tests/downloads.test.js`. Una prueba del motor ajustada a la tolerancia de cambio mínimo. Total 189.
+- Recorridos: `impact-flow.mjs` (1440 y 390 px) y regresión (`eco-flow`, `gsim-flow`, `i18n-flow`, `mobile-audit`, `eval-flow`, `thermal-flow`), sin errores ni desbordamiento.
+
+## 0.24.0-rc.1 — 27 de noviembre de 2026 (candidata)
+
+Optimización de descargas y ampliación de la biblioteca biológica. Sin rediseño visual. No cambia ninguna consulta NCSS ni OPeNDAP de NASA, ningún cálculo ni ningún resultado de simulación. Diagnóstico, mediciones y decisiones en `docs/DESCARGAS.md`.
+
+### Descargas y caché
+- Cliente HTTP con prioridades (lo que se lee antes que las fotos), límites de tiempo por tipo de consulta (20 / 45 s), reintentos con espera variable y un solo reintento tras tiempo agotado.
+- Solicitudes compartidas que solo se cancelan cuando todos los interesados cancelan (antes, la cancelación del primero hacía fallar a los demás).
+- Una solicitud cancelada mientras espera plaza ya no se inicia; también en el cliente de NASA THREDDS.
+- Caché con copias caducadas utilizables sin conexión (marcadas con su fecha), limpieza de lo caducado, estimación del espacio y petición de almacenamiento persistente.
+- Contadores reales de progreso (solicitados, recibidos, de este navegador, guardados, pendientes, errores), sin porcentajes inventados.
+- Tarjetas: taxón, nombres y categoría en paralelo y guardados juntos; fotos en un carril de baja prioridad que empieza cuando el texto está listo, con un índice de fotos de la región; iNaturalist con una búsqueda en lugar de dos.
+- Laboratorio: preparación reanudable; cada especie se guarda al estar lista; resultados parciales visibles; «Detener» y «Continuar la preparación».
+- NASA: caché persistente de la serie de un punto (antes, 20 descargas en cada visita al mismo lugar).
+- Coordenadas para envolventes guardadas página a página.
+
+### Biblioteca biológica
+- Grupos nuevos: arácnidos, moluscos, orquídeas y helechos.
+- Ficha: taxonomía completa con autoría, descripción general (Wikipedia, CC BY-SA, vía iNaturalist), distribución documentada y hábitat descrito por listas de especies en GBIF (cada uno con su fuente), fecha de consulta de la categoría UICN y año de publicación de la nacional, aviso de copia guardada.
+- Filtros de árboles y nativas: revisión progresiva y reanudable en el Catálogo de Plantas de Colombia, con recuento. Sin filtro de endémicas: el Catálogo no marca endemismo (comprobado).
+- Aviso cuando una zona tiene menos de 1000 registros en GBIF.
+
+### Pruebas
+- `tests/downloads.test.js` (9): contadores, concurrencia, cancelación compartida, prioridades, tiempo agotado, copias caducadas e interrupción y reanudación del laboratorio. Grupos nuevos en `tests/biodiversity.test.js`. Total 170.
+- Recorridos de navegador: `dl-flow.mjs` (solicitudes, segunda visita, conexión lenta, interrupción y reanudación), `slowphoto.mjs` (fotos lentas, comparación con 0.23), `plants-flow.mjs`, y la regresión completa.
+
+## 0.23.0-rc.1 — 27 de noviembre de 2026 (candidata)
+
+Renovación visual completa para escritorio y teléfono, sobre los componentes existentes. No cambia ninguna fuente, consulta (NASA, GBIF, iNaturalist, SiB Colombia), cálculo, resultado de simulación, almacenamiento ni texto científico.
+
+### Sistema visual (`docs/DISENO.md`)
+- «Instrumento de campo»: grafito `#17191a` en lugar de negro, verde salvia `#8bd49a` en lugar de neón, ámbar `#e8c35a` y coral `#ea868d` para estados. Profundidad por luminosidad de las superficies en lugar de bordes. Colores de datos sin cambios.
+- Tipografía: Newsreader (serifa con tamaños ópticos) para títulos y cifras científicas grandes; Archivo para la interfaz. Nada por debajo de 12 px; sin mayúsculas sostenidas.
+- Tokens nuevos: `--font-display`, `--figures`, escala de 7 tamaños, espaciado `--s-*`, radios hasta 22 px, `--shadow-float`, `--green-ink`, `--amber-ink`, `--error-ink`, `--nav-clearance`.
+- Componentes compartidos: botones, controles segmentados, campos, deslizadores, avisos, chips, insignias, leyendas, tooltips, controles de mapa y ayuda contextual.
+
+### Navegación
+- Escritorio: pestañas de texto con un punto salvia bajo la sección actual.
+- Teléfono: barra flotante redondeada separada de los bordes; en Globo, Predicciones y Simulación el buscador ocupa su propia fila.
+
+### Secciones
+- Globo, Predicciones y Simulación: paneles como hojas silenciosas, cifras en serifa (temperatura actual, coordenadas, año, cifras clave); en el teléfono, el primer bloque bajo el globo es una hoja con esquinas redondeadas que se superpone al globo.
+- Biodiversidad: tarjetas con la foto delante y el nombre en serifa; en el teléfono, filas compactas y ficha como hoja inferior; filtros y países en una fila desplazable.
+- Laboratorio: recuentos de estados en cifras grandes que funcionan como filtros; estados con fondo de color y texto (no solo color).
+- Noticias: presentación editorial con titulares en serifa, columna de lectura y noticia destacada en una hoja.
+- Agricultura: estado «en preparación» rediseñado (sigue sin datos ni herramientas; no se inventa contenido).
+
+### Corregido
+- **Rectángulo negro sobre el globo en Simulación (teléfono).** Era la leyenda de la simulación: una regla de escritorio (`.stage-key.sim-key { bottom: 18px }`) con más especificidad anulaba el `bottom: auto` del teléfono, la leyenda quedaba anclada arriba y abajo, se estiraba a ~2000 px y su fondo opaco tapaba el globo. La regla se limita ahora al escritorio.
+- **Agricultura en el teléfono**: la tarjeta salía desplazada y cortada a la izquierda porque la animación de entrada mantenía `translate(-50%, -50%)`.
+
+### Biodiversidad
+- Las tarjetas y fichas no muestran fotos de animales muertos, atropellados o heridos ni ejemplares de museo de animales (`src/biodiversity/photoPolicy.js`). Se elige entre los registros que GBIF ya devuelve, sin cambiar la consulta; la caché de fotos cambió de clave (`gbif:photo:v2`).
+
+### Pruebas
+- 161 pruebas automáticas (una nueva para la política de fotos). Recorridos de navegador en 360, 390, 480, 579, 580, 768 y 844 × 390 px (teléfono y tableta) y de 861 a 1960 px (escritorio), y la batería de regresión completa.
+
+## 0.22.0-rc.1 — 25 de noviembre de 2026 (candidata)
+
+Biodiversidad de Colombia y laboratorio de simulación ecológica. Colombia es el único país activo; la arquitectura admite otros países sin cambiar el motor. No cambia ningún cálculo, umbral, consulta NCSS/OPeNDAP, mapa ni noticia existentes.
+
+### Nuevo
+- **Biodiversidad y riesgo ambiental** (`docs/BIODIVERSIDAD.md`): especies registradas en una zona (GBIF, incluidos los datos de SiB Colombia), con filtros por grupo (mamíferos, aves, reptiles, anfibios, peces, insectos, plantas), por conservación y por nombre; tarjetas paginadas y ficha completa con identificación, categoría nacional (Resolución 0126 de 2024) y global (UICN), registros con tipo, años y procedencia, distribución, ecosistema, información ecológica de plantas (Catálogo de Plantas y Líquenes de Colombia), sensibilidad climática (GlobTherm) y fuentes y licencias. Fotos solo con licencias abiertas, con autor y licencia. Zonas iniciales: La Loma (10 km), El Paso y el departamento del Cesar; cualquier departamento o municipio del país.
+- **Laboratorio de simulación ecológica** (`docs/LABORATORIO-ECOLOGICO.md`): escenarios hipotéticos de temperatura, precipitación y humedad con horizonte y trayectoria; estados Estable / Estrés potencial / Riesgo elevado / Evidencia insuficiente; alertas de simulación con especie, variable, evidencia e incertidumbre. «Riesgo elevado» solo con un límite térmico medido; una categoría de amenaza nunca cambia el estado. Calcula sin red una vez preparada la zona.
+- **Cobertura geográfica** (`src/coverage/`): Colombia disponible; Ecuador, Perú, Venezuela, Panamá, Brasil, México y Costa Rica como «Próximamente», sin consultas.
+- **Contrato de datos para sensores** (`docs/IOT-CONTRATO.md`): formato y validación para PMS5003 y BME280, sin conexión.
+- Datos estáticos: lista oficial de especies amenazadas (2104 taxones, CC0), 11 entradas de GlobTherm (5 utilizables, CC0) y climatología NASA POWER del Neotrópico (MERRA-2, 2001–2025).
+- Navegación: dos secciones nuevas. En escritorio, nombres largos desde 1960 px, cortos desde 1580 px e iconos por debajo (la sección actual conserva su nombre desde 1200 px); cada botón mantiene el nombre completo como etiqueta accesible y descripción emergente. En teléfonos, siete pestañas en una fila, con nombres compactos por debajo de 580 px.
+
+### Corregido
+- Con siete secciones, la barra superior de escritorio empujaba el selector de idioma y de calidad fuera de la pantalla entre 861 y 1960 px. Ahora caben en todos los anchos medidos (861–1960 px) y la navegación se desplaza de lado como último recurso.
+- El nombre de la sección junto al logotipo ya no se monta sobre él en teléfonos.
+
+### Descarga de datos NASA (trabajo de la tarea interrumpida, incluido con cambios)
+- Validación de cada resumen anual de NEX-GDDP-CMIP6 antes de usarlo o guardarlo (`src/services/annualFieldValidation.js`): un año dañado se descarta y se vuelve a pedir.
+- Ruta de servidor `/api/nex-annual` que ejecuta en Vercel las mismas consultas y cálculos que el navegador y devuelve solo el resumen anual. **Desactivada por defecto** (`VITE_NEX_SERVER_ROUTE=on` para activarla) porque no se ha comprobado contra NASA desde un despliegue real. Sin la variable, el navegador lee NASA como en 0.21. Detalle en `docs/PRODUCCION-VERCEL.md`.
+
+### Pruebas
+- `tests/ecosim.test.js` (15), `tests/biodiversity.test.js` (15), `tests/nexAnnualServer.test.js` (4); `tests/i18n.test.js` ampliado a los textos nuevos. Total 160 (126 en 0.21).
+- Pruebas de navegador `eco-flow.mjs` (1440, 390 y 360 px), `nav-fit.mjs` (14 anchos, ES y EN) y `navm.mjs` (barra inferior), más la batería de regresión anterior.
+
 ## 0.21.0-rc.1 — 15 de noviembre de 2026 (candidata)
 
 Auditoría y corrección de Predicciones NASA en móviles: capa térmica y advertencias. Detalle en `docs/AUDITORIA-MOVIL-PREDICCIONES.md`. No cambia ningún dato, conversión, escenario, umbral ni regla de evaluación.

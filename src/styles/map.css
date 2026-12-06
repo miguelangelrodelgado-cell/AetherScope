@@ -6,13 +6,13 @@
 .world-map-canvas { position: absolute; inset: 0; }
 @keyframes world-map-in { from { opacity: 0; } to { opacity: 1; } }
 
-.world-map .maplibregl-ctrl-group { border: 1px solid var(--line-strong); background: rgba(0, 0, 0, .88); box-shadow: none; }
-.world-map .maplibregl-ctrl-group button + button { border-top-color: var(--line-strong); }
+.world-map .maplibregl-ctrl-group { border: 0; border-radius: var(--r-md); overflow: hidden; background: var(--overlay); box-shadow: var(--shadow-float); }
+.world-map .maplibregl-ctrl-group button + button { border-top-color: var(--line); }
 .world-map .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1); }
-.world-map .maplibregl-ctrl-attrib { background: rgba(0, 0, 0, .82); color: var(--text-2); font: 11px var(--font); }
+.world-map .maplibregl-ctrl-attrib { background: rgba(23, 25, 26, .86); color: var(--text-2); font: 11px var(--font); }
 .world-map .maplibregl-ctrl-attrib a { color: var(--green); }
 .section-globe .world-map .maplibregl-ctrl-bottom-right { bottom: 64px; }
-.world-map-note { position: absolute; left: 14px; top: 58px; max-width: 320px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--overlay); color: var(--text-3); font-size: var(--fs-xs); }
+.world-map-note { position: absolute; left: 14px; top: 58px; max-width: 320px; padding: 7px 11px; border: 0; border-radius: var(--r-md); background: var(--overlay); color: var(--text-2); font-size: var(--fs-xs); box-shadow: var(--shadow-float); }
 
 /* MapLibre positions every marker with absolute positioning + transform.
    Restated with higher specificity so no marker style can override it,
@@ -20,7 +20,7 @@
 .world-map .maplibregl-marker { position: absolute; top: 0; left: 0; }
 
 /* Selected location and selection ring on the map (same green as the globe). */
-.map-location { display: block; width: 14px; height: 14px; border: 2px solid #000; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(43, 227, 138, .25); }
+.map-location { display: block; width: 14px; height: 14px; border: 2px solid var(--void); border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px var(--green-wash); }
 .map-ring { display: block; width: calc(var(--mark, 18px) + 16px); height: calc(var(--mark, 18px) + 16px); border: 2px solid rgba(255, 255, 255, .9); border-radius: 50%; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
   .map-ring { animation: map-ring 1.4s ease-out infinite; }

@@ -15,6 +15,7 @@ import './styles/evaluation.css';
 import './styles/map.css';
 import './styles/i18n.css';
 import './styles/news.css';
+import './styles/biodiversity.css';
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode><I18nProvider><App /></I18nProvider></React.StrictMode>
