@@ -163,7 +163,9 @@ async function readViaNcss({ path, stride, variable, year, signal }) {
   return { values: data.values, timeCount: data.shape[0], lats, lons, url, transport: 'NCSS (NetCDF-3)' };
 }
 
-export async function getNexGddpGlobalYear({ year, scenario, stride = 40, signal, catalogCache = new Map(), transports = ['opendap', 'ncss'], variable = 'tasmax' }) {
+// `onPhase` (optional) only reports progress to the interface ('process' once
+// the daily values have arrived); it does not change any request.
+export async function getNexGddpGlobalYear({ year, scenario, stride = 40, signal, catalogCache = new Map(), transports = ['opendap', 'ncss'], variable = 'tasmax', onPhase }) {
   const y = Number(year);
   if (!Number.isInteger(y) || y < DATA_START_YEAR || y > DATA_END_YEAR) {
     throw new Error(`NEX-GDDP-CMIP6 cubre ${DATA_START_YEAR}–${DATA_END_YEAR}. No hay datos para ${year}.`);
@@ -204,6 +206,7 @@ export async function getNexGddpGlobalYear({ year, scenario, stride = 40, signal
       }
       throw new Error(`No fue posible leer ${getFileName(path)} desde NASA THREDDS. ${detail}`);
     }
+    onPhase?.('process', 'browser');
     const cells = variable === 'pr' ? summarizeGlobalPr(raw) : summarizeGlobalTasmax(raw);
     if (!cells.length) throw new Error(`NASA THREDDS devolvió ${year} sin valores válidos de ${variable}.`);
     const revision = getFileName(path).match(/_(v\d+\.\d+)\.nc$/i)?.[1] || 'sin sufijo';

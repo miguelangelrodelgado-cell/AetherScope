@@ -11,6 +11,11 @@ import AgricultureSection from './sections/AgricultureSection.jsx';
 // Loaded only when the section is opened: it adds nothing to the start-up of
 // the globe, the predictions or the simulation.
 const NewsSection = lazy(() => import('./sections/NewsSection.jsx'));
+const BiodiversitySection = lazy(() => import('./sections/BiodiversitySection.jsx'));
+const EcoLabSection = lazy(() => import('./sections/EcoLabSection.jsx'));
+// Full-page sections: the globe is hidden and paused, and the place search
+// of the top bar does not apply.
+const PAGE_SECTIONS = new Set(['news', 'biodiversity', 'ecolab']);
 import useLocationSelection from './hooks/useLocationSelection.js';
 import { HelpProvider } from './components/help/HelpProvider.jsx';
 import WorldMap from './components/map/WorldMap.jsx';
@@ -54,7 +59,7 @@ export default function App() {
   const [projection, setProjection] = useState('3d');
   const [basemap, setBasemap] = useState('dark');
   const [mapStartView, setMapStartView] = useState(null);
-  const effectiveProjection = intro === 'done' && section !== 'agriculture' && section !== 'news' ? projection : '3d';
+  const effectiveProjection = intro === 'done' && section !== 'agriculture' && !PAGE_SECTIONS.has(section) ? projection : '3d';
   // While the 2D map is shown, the hidden globe does not keep a copy of the
   // thermal cells (the same layer is never rendered twice). Markers and the
   // other layers are left as they were.
@@ -87,9 +92,9 @@ export default function App() {
     setProjection(next);
   }, []);
 
-  // The hidden globe stops rendering while the map or the news are shown.
+  // The hidden globe stops rendering while the map or a full-page section is shown.
   useEffect(() => {
-    if (effectiveProjection === '2d' || section === 'news') globeApi.current?.pause?.();
+    if (effectiveProjection === '2d' || PAGE_SECTIONS.has(section)) globeApi.current?.pause?.();
     else globeApi.current?.resume?.();
   }, [effectiveProjection, section]);
 
@@ -118,7 +123,7 @@ export default function App() {
   }
 
   function handleGlobeClick(coords) {
-    if (intro !== 'done' || section === 'agriculture' || section === 'news') return;
+    if (intro !== 'done' || section === 'agriculture' || PAGE_SECTIONS.has(section)) return;
     const place = selection.selectCoordinates(coords, 'globe');
     if (section === 'globe') focusGlobe(place);
   }
@@ -191,7 +196,7 @@ export default function App() {
           <button type="button" className="topbar-brand" onClick={() => changeSection('globe')} aria-label={t('AetherScope, ir al globo')}><Wordmark size={16} title="AetherScope" /></button>
           <AppNav section={section} onChange={changeSection} variant="top" />
           <div className="topbar-tools">
-            {section !== 'agriculture' && section !== 'news' ? <LocationSearch onSelect={handleSearchSelect} /> : <span className="topbar-section">{sectionLabel}</span>}
+            {section !== 'agriculture' && !PAGE_SECTIONS.has(section) ? <LocationSearch onSelect={handleSearchSelect} /> : <span className="topbar-section">{sectionLabel}</span>}
             <QualitySwitch preference={qualityPref} effective={quality} onChange={changeQuality} />
             <LanguageSwitch />
           </div>
@@ -235,6 +240,16 @@ export default function App() {
           )}
           {section === 'simulation' && <SimulationSection location={location} globeApi={stageApi} onLayers={setLayers} quality={quality} />}
           {section === 'agriculture' && <AgricultureSection />}
+          {section === 'biodiversity' && (
+            <Suspense fallback={<p className="eco-page eco-muted">{t('Cargando biodiversidad…')}</p>}>
+              <BiodiversitySection />
+            </Suspense>
+          )}
+          {section === 'ecolab' && (
+            <Suspense fallback={<p className="eco-page eco-muted">{t('Cargando el laboratorio ecológico…')}</p>}>
+              <EcoLabSection />
+            </Suspense>
+          )}
           {section === 'news' && (
             <Suspense fallback={<p className="news-page news-empty">{t('Cargando noticias…')}</p>}>
               <NewsSection quality={quality} />
@@ -244,7 +259,7 @@ export default function App() {
 
         <footer className="footer">
           <Wordmark size={11} title="AetherScope" />
-          <span>{t('Coordenadas WGS84. Datos: Open-Meteo, NASA POWER, NASA NEX-GDDP-CMIP6. Cartografía y nombres de lugar © colaboradores de OpenStreetMap.')}</span>
+          <span>{t('Coordenadas WGS84. Datos: Open-Meteo, NASA POWER, NASA NEX-GDDP-CMIP6, GBIF y SiB Colombia. Cartografía y nombres de lugar © colaboradores de OpenStreetMap.')}</span>
         </footer>
 
         <AppNav section={section} onChange={changeSection} variant="bottom" />

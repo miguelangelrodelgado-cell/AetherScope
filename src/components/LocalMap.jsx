@@ -29,7 +29,7 @@ export default function LocalMap({ location, initialZoom = 8, onMapClick, basema
     map.addControl(new maplibregl.AttributionControl({ compact: false }), 'bottom-right');
 
     map.on('load', () => {
-      markerRef.current = new maplibregl.Marker({ color: '#2be38a' })
+      markerRef.current = new maplibregl.Marker({ color: '#8bd49a' })
         .setLngLat([location.longitude, location.latitude])
         .setPopup(new maplibregl.Popup({ offset: 18 }).setText(translate(location.name || 'Ubicación seleccionada')))
         .addTo(map);

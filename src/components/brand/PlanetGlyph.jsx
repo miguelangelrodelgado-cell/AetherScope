@@ -19,7 +19,7 @@ export default function PlanetGlyph({ cx = 50, cy = 50, r = 44, stroke = 11, ani
       <defs>
         <clipPath id={`globe-${id}`}><circle cx={cx} cy={cy} r={inner - 1} /></clipPath>
       </defs>
-      <g clipPath={`url(#globe-${id})`} stroke="var(--wm-planet, #2be38a)" fill="none" strokeWidth="1.6" opacity="0.5">
+      <g clipPath={`url(#globe-${id})`} stroke="var(--wm-planet, #8bd49a)" fill="none" strokeWidth="1.6" opacity="0.5">
         {latitudes.map((y, index) => {
           const half = Math.sqrt(Math.max(0, inner * inner - (y - cy) ** 2));
           return <line key={index} x1={cx - half} x2={cx + half} y1={y} y2={y} strokeDasharray={index === 1 ? undefined : '2 3'} />;
@@ -49,7 +49,7 @@ export default function PlanetGlyph({ cx = 50, cy = 50, r = 44, stroke = 11, ani
         cy={cy}
         r={r}
         fill="none"
-        stroke="var(--wm-planet, #2be38a)"
+        stroke="var(--wm-planet, #8bd49a)"
         strokeWidth={stroke}
         // Start at the upper right and sweep counter-clockwise, like the sketch.
         transform={`rotate(-40 ${cx} ${cy}) scale(1 -1) translate(0 ${-2 * cy})`}
@@ -58,8 +58,8 @@ export default function PlanetGlyph({ cx = 50, cy = 50, r = 44, stroke = 11, ani
       />
       {marker && (
         <g className="planet-marker">
-          <circle cx={cx - inner * 0.28} cy={cy + inner * 0.18} r="3.6" fill="var(--wm-planet, #2be38a)" />
-          {rotate && <circle className="planet-marker-ring" cx={cx - inner * 0.28} cy={cy + inner * 0.18} r="3.6" fill="none" stroke="var(--wm-planet, #2be38a)" strokeWidth="1.4" />}
+          <circle cx={cx - inner * 0.28} cy={cy + inner * 0.18} r="3.6" fill="var(--wm-planet, #8bd49a)" />
+          {rotate && <circle className="planet-marker-ring" cx={cx - inner * 0.28} cy={cy + inner * 0.18} r="3.6" fill="none" stroke="var(--wm-planet, #8bd49a)" strokeWidth="1.4" />}
         </g>
       )}
     </g>

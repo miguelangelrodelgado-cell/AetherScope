@@ -1,0 +1,624 @@
+{
+ "schema": 1,
+ "id": "tpc-buckley2022-colombia-v1",
+ "title": "Curvas de rendimiento térmico (CTmin, Topt, CTmax): subconjunto de especies terrestres con registros en Colombia",
+ "citation": "Buckley, L. B., Huey, R. B. & Kingsolver, J. G. (2022). Asymmetry of thermal sensitivity and the thermal risk of climate change. Global Ecology and Biogeography. Datos: https://doi.org/10.5061/dryad.vhhmgqnwq",
+ "dataset": "https://doi.org/10.5061/dryad.vhhmgqnwq (copia en Zenodo, registro 6781791, archivo tpcs.csv)",
+ "license": "CC0 1.0",
+ "extractedAt": "2026-12-02",
+ "method": "De las 384 curvas de tpcs.csv se tomaron las terrestres con nombre binomial (131 nombres; 13 sin coincidencia exacta en GBIF). Se cotejaron con la taxonomía de GBIF (coincidencia exacta, modo estricto; los sinónimos se asignan a su nombre aceptado) y se conservaron las 29 especies con al menos un registro en Colombia según GBIF (consulta del 2 de diciembre de 2026). Los valores se copian sin cambios, redondeados a 0,01 °C.",
+ "notes": {
+  "lizards": "Lagartos (Huey et al. 2009; Muñoz et al. 2016): CTmin y CTmax medidos con experimentos de rampa de temperatura; Topt es la temperatura CORPORAL de máxima velocidad de carrera.",
+  "insects": "Insectos (Deutsch et al. 2008; Rezende y Bozinovic 2019): Topt es la temperatura de máxima tasa de crecimiento poblacional (r); CTmin y CTmax se ESTIMARON extrapolando la curva ajustada, no se midieron. No se usan como límites fisiológicos en el motor."
+ },
+ "entries": [
+  {
+   "gbifKey": 2466939,
+   "acceptedName": "Anolis carolinensis",
+   "reportedName": "Anolis carolinensis",
+   "recordsInColombia": 2,
+   "populations": [
+    {
+     "ctmin": 4.7,
+     "ctmax": 41.7,
+     "topt": 32.1,
+     "measuredAt": {
+      "lat": 31,
+      "lon": -89.9
+     },
+     "taxa": "lizards",
+     "source": "Huey et al. 2009",
+     "performance": "sprint-speed",
+     "limitsMethod": "ramping"
+    }
+   ]
+  },
+  {
+   "gbifKey": 2467783,
+   "acceptedName": "Anolis tropidolepis",
+   "reportedName": "Anolis tropidolepis",
+   "recordsInColombia": 1,
+   "populations": [
+    {
+     "ctmin": 9.5,
+     "ctmax": 33.1,
+     "topt": 27,
+     "measuredAt": {
+      "lat": 10.3,
+      "lon": -84.8
+     },
+     "taxa": "lizards",
+     "source": "Huey et al. 2009",
+     "performance": "sprint-speed",
+     "limitsMethod": "ramping"
+    }
+   ]
+  },
+  {
+   "gbifKey": 8186516,
+   "acceptedName": "Anolis lemurinus",
+   "reportedName": "Anolis lemurinus",
+   "recordsInColombia": 6,
+   "populations": [
+    {
+     "ctmin": 12.9,
+     "ctmax": 37.3,
+     "topt": 33.5,
+     "measuredAt": {
+      "lat": 10.4,
+      "lon": -83.8
+     },
+     "taxa": "lizards",
+     "source": "Huey et al. 2009",
+     "performance": "sprint-speed",
+     "limitsMethod": "ramping"
+    }
+   ]
+  },
+  {
+   "gbifKey": 8967857,
+   "acceptedName": "Anolis limifrons",
+   "reportedName": "Anolis limifrons",
+   "recordsInColombia": 5,
+   "populations": [
+    {
+     "ctmin": 12.3,
+     "ctmax": 36.8,
+     "topt": 27.9,
+     "measuredAt": {
+      "lat": 10.4,
+      "lon": -83.8
+     },
+     "taxa": "lizards",
+     "source": "Huey et al. 2009",
+     "performance": "sprint-speed",
+     "limitsMethod": "ramping"
+    }
+   ]
+  },
+  {
+   "gbifKey": 2467091,
+   "acceptedName": "Anolis cristatellus",
+   "reportedName": "Anolis cristatellus",
+   "recordsInColombia": 10,
+   "populations": [
+    {
+     "ctmin": 8.9,
+     "ctmax": 37.1,
+     "topt": 29.1,
+     "measuredAt": {
+      "lat": 18.5,
+      "lon": -66.2
+     },
+     "taxa": "lizards",
+     "source": "Huey et al. 2009",
+     "performance": "sprint-speed",
+     "limitsMethod": "ramping"
+    }
+   ]
+  },
+  {
+   "gbifKey": 7836710,
+   "acceptedName": "Holcosus festivus",
+   "reportedName": "Ameiva festiva",
+   "recordsInColombia": 1307,
+   "populations": [
+    {
+     "ctmin": 15.5,
+     "ctmax": 43.7,
+     "topt": 38,
+     "measuredAt": {
+      "lat": 10.4,
+      "lon": -83.8
+     },
+     "taxa": "lizards",
+     "source": "Huey et al. 2009",
+     "performance": "sprint-speed",
+     "limitsMethod": "ramping"
+    }
+   ]
+  },
+  {
+   "gbifKey": 2469763,
+   "acceptedName": "Psammodromus algirus",
+   "reportedName": "Psammodromus algirus",
+   "recordsInColombia": 1,
+   "populations": [
+    {
+     "ctmin": 7,
+     "ctmax": 43.5,
+     "topt": 36.1,
+     "measuredAt": {
+      "lat": 40.6,
+      "lon": -5.9
+     },
+     "taxa": "lizards",
+     "source": "Huey et al. 2009",
+     "performance": "sprint-speed",
+     "limitsMethod": "ramping"
+    }
+   ]
+  },
+  {
+   "gbifKey": 2076866,
+   "acceptedName": "Hyperomyzus lactucae",
+   "reportedName": "Hyperomyzus lactucae",
+   "recordsInColombia": 5,
+   "populations": [
+    {
+     "ctmin": 4.1,
+     "ctmax": 26.1,
+     "topt": 23,
+     "measuredAt": {
+      "lat": -35.3,
+      "lon": 149.08
+     },
+     "taxa": "insects",
+     "source": "Deutsch et al. 2008",
+     "performance": "population-growth-rate",
+     "limitsMethod": "curve-extrapolation"
+    }
+   ]
+  },
+  {
+   "gbifKey": 2090128,
+   "acceptedName": "Dactylopius austrinus",
+   "reportedName": "Dactylopius austrinus",
+   "recordsInColombia": 1,
+   "populations": [
+    {
+     "ctmin": 15.42,
+     "ctmax": 35.94,
+     "topt": 31.2,
+     "measuredAt": {
+      "lat": -31.08,
+      "lon": 150.93
+     },
+     "taxa": "insects",
+     "source": "Deutsch et al. 2008",
+     "performance": "population-growth-rate",
+     "limitsMethod": "curve-extrapolation"
+    }
+   ]
+  },
+  {
+   "gbifKey": 2075983,
+   "acceptedName": "Eriosoma lanigerum",
+   "reportedName": "Eriosoma lanigerum",
+   "recordsInColombia": 1,
+   "populations": [
+    {
+     "ctmin": 3.55,
+     "ctmax": 34.08,
+     "topt": 26.73,
+     "measuredAt": {
+      "lat": -30.51,
+      "lon": 151.66
+     },
+     "taxa": "insects",
+     "source": "Deutsch et al. 2008",
+     "performance": "population-growth-rate",
+     "limitsMethod": "curve-extrapolation"
+    }
+   ]
+  },
+  {
+   "gbifKey": 2093000,
+   "acceptedName": "Saccharicoccus sacchari",
+   "reportedName": "Saccharicoccus sacchari",
+   "recordsInColombia": 16,
+   "populations": [
+    {
+     "ctmin": 18.02,
+     "ctmax": 34.78,
+     "topt": 30.68,
+     "measuredAt": {
+      "lat": -21.09,
+      "lon": 149.09
+     },
+     "taxa": "insects",
+     "source": "Deutsch et al. 2008",
+     "performance": "population-growth-rate",
+     "limitsMethod": "curve-extrapolation"
+    }
+   ]
+  },
+  {
+   "gbifKey": 1626096,
+   "acceptedName": "Ceratitis capitata",
+   "reportedName": "Ceratitis capitata",
+   "recordsInColombia": 52,
+   "populations": [
+    {
+     "ctmin": 13.28,
+     "ctmax": 31.78,
+     "topt": 27.98,
+     "measuredAt": {
+      "lat": 20.88,
+      "lon": -156.52
+     },
+     "taxa": "insects",
+     "source": "Deutsch et al. 2008",
+     "performance": "population-growth-rate",
+     "limitsMethod": "curve-extrapolation"
+    }
+   ]
+  },
+  {
+   "gbifKey": 1257831,
+   "acceptedName": "Cotesia flavipes",
+   "reportedName": "Cotesia flavipes",
+   "recordsInColombia": 14,
+   "populations": [
+    {
+     "ctmin": 10.75,
+     "ctmax": 34.63,
+     "topt": 29.28,
+     "measuredAt": {
+      "lat": 25,
+      "lon": 68
+     },
+     "taxa": "insects",
+     "source": "Deutsch et al. 2008",
+     "performance": "population-growth-rate",
+     "limitsMethod": "curve-extrapolation"
+    }
+   ]
+  },
+  {
+   "gbifKey": 1886893,
+   "acceptedName": "Diatraea lineolata",
+   "reportedName": "Diatraea lineolata",
+   "recordsInColombia": 6,
+   "populations": [
+    {
+     "ctmin": 6.1,
+     "ctmax": 31.4,
+     "topt": 25.3,
+     "measuredAt": {
+      "lat": 26,
+      "lon": -98.8
+     },
+     "taxa": "insects",
+     "source": "Deutsch et al. 2008",
+     "performance": "population-growth-rate",
+     "limitsMethod": "curve-extrapolation"
+    }
+   ]
+  },
+  {
+   "gbifKey": 2069520,
+   "acceptedName": "Rhopalosiphum rufiabdominalis",
+   "reportedName": "Rhopalosiphum rufiabdominalis",
+   "recordsInColombia": 3,
+   "populations": [
+    {
+     "ctmin": 5.28,
+     "ctmax": 33.52,
+     "topt": 27.48,
+     "measuredAt": {
+      "lat": 26.14,
+      "lon": -81.8
+     },
+     "taxa": "insects",
+     "source": "Deutsch et al. 2008",
+     "performance": "population-growth-rate",
+     "limitsMethod": "curve-extrapolation"
+    }
+   ]
+  },
+  {
+   "gbifKey": 2013312,
+   "acceptedName": "Diaphorina citri",
+   "reportedName": "Diaphorina citri",
+   "recordsInColombia": 23,
+   "populations": [
+    {
+     "ctmin": 13.14,
+     "ctmax": 31.96,
+     "topt": 27.84,
+     "measuredAt": {
+      "lat": 26.2,
+      "lon": -80.1
+     },
+     "taxa": "insects",
+     "source": "Deutsch et al. 2008",
+     "performance": "population-growth-rate",
+     "limitsMethod": "curve-extrapolation"
+    }
+   ]
+  },
+  {
+   "gbifKey": 1420961,
+   "acceptedName": "Thrips tabaci",
+   "reportedName": "Thrips tabaci",
+   "recordsInColombia": 19,
+   "populations": [
+    {
+     "ctmin": 10.07,
+     "ctmax": 30.03,
+     "topt": 25.53,
+     "measuredAt": {
+      "lat": 35.36,
+      "lon": 132.75
+     },
+     "taxa": "insects",
+     "source": "Deutsch et al. 2008",
+     "performance": "population-growth-rate",
+     "limitsMethod": "curve-extrapolation"
+    }
+   ]
+  },
+  {
+   "gbifKey": 9083295,
+   "acceptedName": "Aphis gossypii",
+   "reportedName": "Aphis gossypii",
+   "recordsInColombia": 58,
+   "populations": [
+    {
+     "ctmin": 8.95,
+     "ctmax": 35.95,
+     "topt": 28.3,
+     "measuredAt": {
+      "lat": 36.07,
+      "lon": 114.22
+     },
+     "taxa": "insects",
+     "source": "Deutsch et al. 2008",
+     "performance": "population-growth-rate",
+     "limitsMethod": "curve-extrapolation"
+    }
+   ]
+  },
+  {
+   "gbifKey": 2074893,
+   "acceptedName": "Brevicoryne brassicae",
+   "reportedName": "Brevicoryne brassicae",
+   "recordsInColombia": 10,
+   "populations": [
+    {
+     "ctmin": 4.8,
+     "ctmax": 27.86,
+     "topt": 22.08,
+     "measuredAt": {
+      "lat": 38.93,
+      "lon": -92.3
+     },
+     "taxa": "insects",
+     "source": "Deutsch et al. 2008",
+     "performance": "population-growth-rate",
+     "limitsMethod": "curve-extrapolation"
+    }
+   ]
+  },
+  {
+   "gbifKey": 2076179,
+   "acceptedName": "Myzus persicae",
+   "reportedName": "Myzus persicae",
+   "recordsInColombia": 31,
+   "populations": [
+    {
+     "ctmin": 6.3,
+     "ctmax": 28.82,
+     "topt": 23.88,
+     "measuredAt": {
+      "lat": 38.93,
+      "lon": -92.3
+     },
+     "taxa": "insects",
+     "source": "Deutsch et al. 2008",
+     "performance": "population-growth-rate",
+     "limitsMethod": "curve-extrapolation"
+    },
+    {
+     "ctmin": 1.85,
+     "ctmax": 29.99,
+     "topt": 22.79,
+     "measuredAt": null,
+     "taxa": "insects",
+     "source": "Rezende and Bozinovic 2019",
+     "performance": "population-growth-rate",
+     "limitsMethod": "curve-extrapolation"
+    },
+    {
+     "ctmin": 2.47,
+     "ctmax": 32.21,
+     "topt": 25.3,
+     "measuredAt": null,
+     "taxa": "insects",
+     "source": "Rezende and Bozinovic 2019",
+     "performance": "population-growth-rate",
+     "limitsMethod": "curve-extrapolation"
+    }
+   ]
+  },
+  {
+   "gbifKey": 1526081,
+   "acceptedName": "Stomoxys calcitrans",
+   "reportedName": "Stomoxys calcitrans",
+   "recordsInColombia": 53,
+   "populations": [
+    {
+     "ctmin": 13.48,
+     "ctmax": 36.44,
+     "topt": 30.22,
+     "measuredAt": {
+      "lat": 49.68,
+      "lon": -112.8
+     },
+     "taxa": "insects",
+     "source": "Deutsch et al. 2008",
+     "performance": "population-growth-rate",
+     "limitsMethod": "curve-extrapolation"
+    }
+   ]
+  },
+  {
+   "gbifKey": 2077503,
+   "acceptedName": "Acyrthosiphon pisum",
+   "reportedName": "Acyrthosiphon pisum",
+   "recordsInColombia": 1,
+   "populations": [
+    {
+     "ctmin": -1.17,
+     "ctmax": 32.88,
+     "topt": 24.78,
+     "measuredAt": {
+      "lat": 51.53,
+      "lon": 0
+     },
+     "taxa": "insects",
+     "source": "Deutsch et al. 2008",
+     "performance": "population-growth-rate",
+     "limitsMethod": "curve-extrapolation"
+    }
+   ]
+  },
+  {
+   "gbifKey": 9915023,
+   "acceptedName": "Sitophilus oryzae",
+   "reportedName": "Calandra oryzae",
+   "recordsInColombia": 20,
+   "populations": [
+    {
+     "ctmin": 14.52,
+     "ctmax": 34.73,
+     "topt": 28.64,
+     "measuredAt": null,
+     "taxa": "insects",
+     "source": "Rezende and Bozinovic 2019",
+     "performance": "population-growth-rate",
+     "limitsMethod": "curve-extrapolation"
+    }
+   ]
+  },
+  {
+   "gbifKey": 4989835,
+   "acceptedName": "Cryptolestes ferrugineus",
+   "reportedName": "Cryptolestes ferrugineus",
+   "recordsInColombia": 1,
+   "populations": [
+    {
+     "ctmin": 19.95,
+     "ctmax": 42.2,
+     "topt": 34.17,
+     "measuredAt": null,
+     "taxa": "insects",
+     "source": "Rezende and Bozinovic 2019",
+     "performance": "population-growth-rate",
+     "limitsMethod": "curve-extrapolation"
+    }
+   ]
+  },
+  {
+   "gbifKey": 7766801,
+   "acceptedName": "Hypothenemus hampei",
+   "reportedName": "Hypothenemus hampei",
+   "recordsInColombia": 20,
+   "populations": [
+    {
+     "ctmin": 17.6,
+     "ctmax": 33.72,
+     "topt": 26.26,
+     "measuredAt": null,
+     "taxa": "insects",
+     "source": "Rezende and Bozinovic 2019",
+     "performance": "population-growth-rate",
+     "limitsMethod": "curve-extrapolation"
+    }
+   ]
+  },
+  {
+   "gbifKey": 1031529,
+   "acceptedName": "Liposcelis entomophila",
+   "reportedName": "Liposcelis entomophila",
+   "recordsInColombia": 1,
+   "populations": [
+    {
+     "ctmin": 17.61,
+     "ctmax": 37.69,
+     "topt": 29.87,
+     "measuredAt": null,
+     "taxa": "insects",
+     "source": "Rezende and Bozinovic 2019",
+     "performance": "population-growth-rate",
+     "limitsMethod": "curve-extrapolation"
+    }
+   ]
+  },
+  {
+   "gbifKey": 2077747,
+   "acceptedName": "Macrosiphum euphorbiae",
+   "reportedName": "Macrosiphum euphorbiae",
+   "recordsInColombia": 19,
+   "populations": [
+    {
+     "ctmin": 1.36,
+     "ctmax": 29.96,
+     "topt": 20.36,
+     "measuredAt": null,
+     "taxa": "insects",
+     "source": "Rezende and Bozinovic 2019",
+     "performance": "population-growth-rate",
+     "limitsMethod": "curve-extrapolation"
+    }
+   ]
+  },
+  {
+   "gbifKey": 1095716,
+   "acceptedName": "Rhyzopertha dominica",
+   "reportedName": "Rhizopertha dominica",
+   "recordsInColombia": 10,
+   "populations": [
+    {
+     "ctmin": 17.74,
+     "ctmax": 38.74,
+     "topt": 33.98,
+     "measuredAt": null,
+     "taxa": "insects",
+     "source": "Rezende and Bozinovic 2019",
+     "performance": "population-growth-rate",
+     "limitsMethod": "curve-extrapolation"
+    }
+   ]
+  },
+  {
+   "gbifKey": 5158788,
+   "acceptedName": "Tetraneura nigriabdominalis",
+   "reportedName": "Tetraneura nigriabdominalis",
+   "recordsInColombia": 14,
+   "populations": [
+    {
+     "ctmin": 9.86,
+     "ctmax": 35.01,
+     "topt": 28.82,
+     "measuredAt": null,
+     "taxa": "insects",
+     "source": "Rezende and Bozinovic 2019",
+     "performance": "population-growth-rate",
+     "limitsMethod": "curve-extrapolation"
+    }
+   ]
+  }
+ ]
+}

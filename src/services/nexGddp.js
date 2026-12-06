@@ -1,4 +1,5 @@
 import { threddsFetch, isConnectivityError, ThreddsRequestError } from './threddsRequest.js';
+import { readPointSeries, writePointSeries } from './pointSeriesCache.js';
 
 export const THREDDS_ROOT = 'https://ds.nccs.nasa.gov/thredds';
 export const DATASET_ROOT = 'AMES/NEX/GDDP-CMIP6';
@@ -496,6 +497,11 @@ export async function getNexGddpProjection({
     jobs,
     MAX_CONCURRENT_REQUESTS,
     async job => {
+      // 0.24: an answer already stored in this browser is reused (same query
+      // otherwise; see pointSeriesCache.js).
+      const cacheArgs = { latitude: lat, longitude: lng, variable: job.variable, experiment: job.scenario, year: job.year };
+      const stored = await readPointSeries(cacheArgs);
+      if (stored) return { ...job, rows: stored.rows, realization: stored.realization, datasetPath: stored.datasetPath, fromBrowser: true };
       const rows = await fetchVariable({
         latitude: lat,
         longitude: lng,
@@ -505,6 +511,7 @@ export async function getNexGddpProjection({
         signal,
         catalogCache
       });
+      writePointSeries(cacheArgs, rows);
       return { ...job, rows: rows.rows, realization: rows.realization, datasetPath: rows.datasetPath };
     },
     signal,
@@ -576,6 +583,7 @@ export async function getNexGddpProjection({
     startYear: firstYear,
     endYear: lastYear,
     requestedYears: years.length,
+    filesFromBrowser: results.filter(result => result && !result.error && result.fromBrowser).length,
     availableYears: annualRows.length,
     failures,
     latitude: lat,

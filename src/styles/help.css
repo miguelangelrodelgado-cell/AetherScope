@@ -4,12 +4,12 @@
   border: 0; background: none; cursor: pointer; font: inherit; vertical-align: middle;
 }
 .help-trigger-icon {
-  width: 17px; height: 17px; margin-left: 6px; border: 1px solid var(--line-strong); border-radius: 50%;
+  width: 18px; height: 18px; margin-left: 6px; border: 0; border-radius: 50%; background: var(--surface-3);
   color: var(--text-3); font-size: 11px; font-weight: 600; line-height: 1;
 }
 /* Larger touch target without a larger visual mark. */
 .help-trigger-icon::before { content: ''; position: absolute; inset: -9px; }
-.help-trigger-icon:hover, .help-trigger-icon[aria-expanded="true"] { border-color: var(--green); color: var(--green); }
+.help-trigger-icon:hover, .help-trigger-icon[aria-expanded="true"] { background: var(--green-wash); color: var(--green); }
 .help-trigger-link {
   padding: 2px 0; color: var(--green); font-size: var(--fs-xs); text-decoration: underline dotted; text-underline-offset: 3px;
 }
@@ -25,13 +25,13 @@
 
 .help-panel {
   position: fixed; z-index: 70; display: grid; gap: 12px; max-height: min(72vh, 620px); overflow-y: auto; overscroll-behavior: contain;
-  padding: 16px 18px 18px; border: 1px solid var(--line-strong); border-radius: var(--r-lg);
-  background: var(--surface-2); color: var(--text); box-shadow: 0 24px 60px rgba(0, 0, 0, .75);
+  padding: 18px 20px 20px; border: 1px solid var(--line); border-radius: var(--r-lg);
+  background: var(--surface-2); color: var(--text); box-shadow: var(--shadow-pop);
 }
 .help-panel:focus { outline: none; }
 .help-panel:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .help-panel-sheet {
-  left: 0; right: 0; bottom: 0; max-height: 78svh; border-radius: var(--r-lg) var(--r-lg) 0 0; border-bottom: 0;
+  left: 0; right: 0; bottom: 0; max-height: 78svh; border-radius: var(--r-xl) var(--r-xl) 0 0; border-bottom: 0;
   padding-bottom: calc(18px + env(safe-area-inset-bottom));
 }
 .help-panel-head { display: flex; align-items: flex-start; gap: 8px; }
@@ -47,10 +47,10 @@
 .help-science dd { color: var(--text-2); font-size: var(--fs-sm); line-height: 1.55; }
 .help-related ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .help-related button {
-  min-height: 32px; padding: 4px 10px; border: 1px solid var(--line-strong); border-radius: 999px;
-  background: transparent; color: var(--text-2); font-size: var(--fs-xs); cursor: pointer;
+  min-height: 34px; padding: 4px 12px; border: 0; border-radius: var(--r-sm);
+  background: var(--surface-3); color: var(--text-2); font-size: var(--fs-xs); cursor: pointer;
 }
-.help-related button:hover { border-color: var(--green); color: var(--text); }
+.help-related button:hover { color: var(--green); }
 @media (prefers-reduced-motion: no-preference) {
   .help-panel-sheet { animation: help-sheet-in .2s var(--ease); }
   @keyframes help-sheet-in { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }

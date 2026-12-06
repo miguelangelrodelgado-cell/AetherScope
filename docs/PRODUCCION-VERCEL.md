@@ -6,7 +6,7 @@
 |---|---|---|
 | `npm run build` | **No ejecutado en el entorno de desarrollo de esta entrega** | Ese entorno no tiene `node_modules` ni acceso a npm. El código se compiló entero con esbuild (JSX, CSS e importaciones, modo producción), sin errores. Hay que ejecutar `npm run build` en tu equipo antes de publicar (pasos más abajo). |
 | Rutas | Correcto | La aplicación es una sola página sin rutas del lado del cliente (las secciones son estado de React), así que no hace falta ninguna reescritura (`rewrites`). Rutas servidas: `/`, `/assets/*` (Vite), `/favicon.svg`, `/data/nex/v1/*` (datos precalculados, con cabeceras de caché en `vercel.json`) y `/api/news`. |
-| Variables de entorno | Ninguna necesaria | El único uso es `import.meta.env.BASE_URL` (lo define Vite). No hay `.env` en el proyecto. |
+| Variables de entorno | Ninguna necesaria | `import.meta.env.BASE_URL` (lo define Vite). Opcional desde 0.22: `VITE_NEX_SERVER_ROUTE=on` activa la ruta `/api/nex-annual` (ver abajo); sin ella el navegador lee NASA como en 0.21. No hay `.env` en el proyecto. |
 | Claves privadas | No hay ninguna | Revisión del código de `src`, `api` y `vite.config.js`: ninguna clave, token ni contraseña. Todos los servicios son públicos y sin clave: NASA THREDDS (NEX-GDDP-CMIP6), NASA POWER, Open-Meteo, Nominatim, teselas OSM y feeds RSS. |
 | Funciones serverless | Compatibles | `api/news.js`: `export default async function handler(req, res)` con la API de Node (`statusCode`, `setHeader`, `end`), ESM (`"type": "module"`), `fetch` y `AbortController` nativos (Node 18 o superior). Importa `../src/news/*.js`, que Vercel incluye automáticamente al empaquetar. `maxDuration: 15` en `vercel.json`. Prueba local sin red: responde con 502, `no-store` y el estado de cada fuente, como está previsto cuando ninguna fuente responde. |
 | Recursos estáticos | Correcto | `public/favicon.svg` y `public/data/nex/v1/manifest.json`. Recursos externos en tiempo de ejecución: fuente Archivo (Google Fonts) y texturas del globo (unpkg, `three-globe@2.45.6`). |
@@ -79,3 +79,20 @@ En la URL de vista previa que da Vercel:
 - **Nominatim** (geocodificación inversa). Limita a una petición por segundo y pide identificar la aplicación. El uso actual (una petición por acción del usuario) cumple, pero con mucho tráfico necesitaría un servicio propio o de pago.
 - **Texturas del globo desde unpkg.** Si unpkg falla, el globo se queda sin textura. Copiarlas a `public/` eliminaría esa dependencia externa. No se hizo en esta fase para no cambiar recursos.
 - **Feeds de noticias.** Dependen de terceros. Si un feed cambia de dirección, la sección lo indica (por ejemplo, «6 de 7 fuentes respondieron») sin inventar contenido.
+
+
+## Ruta `/api/nex-annual` (0.22, desactivada por defecto)
+
+`api/nex-annual.js` ejecuta en el servidor la misma función que el navegador (`getNexGddpGlobalYear`): mismo catálogo de NASA THREDDS, mismo subconjunto OPeNDAP con NCSS de respaldo, misma conversión K → °C y mismos resúmenes anuales. Devuelve solo el resumen anual (unos 15–30 kB en lugar de ~0,8 MB de valores diarios), que la CDN de Vercel guarda 30 días. No escribe en disco, no guarda errores en caché y no rellena nada si NASA falla. Límite de la función: 60 s (`vercel.json`); el código responde a los 52 s con un error 504 si NASA no ha contestado.
+
+**Estado:** tiene pruebas unitarias (`tests/nexAnnualServer.test.js`) pero **no se ha comprobado contra NASA desde un despliegue real**. Por eso está desactivada: el navegador no la llama salvo que el sitio se compile con la variable `VITE_NEX_SERVER_ROUTE=on`. Para probarla:
+
+1. En un despliegue de vista previa de Vercel, abrir `https://<tu-vista-previa>/api/nex-annual?variable=tasmax&year=2050&scenario=ssp245&stride=40`. Debe responder 200 con `"schema":1` y `"via":"server"` en menos de 60 s, o un error 504/502 explicado.
+2. Si responde bien, añadir `VITE_NEX_SERVER_ROUTE` = `on` en Settings → Environment Variables (Preview) y volver a desplegar.
+3. Cualquier fallo de la ruta hace que el navegador lea NASA directamente, como antes.
+
+Los registros anuales se validan en todos los casos (`src/services/annualFieldValidation.js`): un año incompleto o dañado se descarta y se vuelve a pedir, nunca se dibuja con valores inventados.
+
+## Biodiversidad y laboratorio (0.22)
+
+No necesitan servidor ni variables. GBIF e iNaturalist se consultan desde el navegador con CORS y sin clave. Archivos estáticos nuevos: `public/data/biodiversity/` (lista oficial de especies amenazadas, 187 kB; límites GlobTherm, 6 kB) y `public/data/climate/power-neotropics-v1.json` (255 kB), que se sirven como el resto de `public/`.

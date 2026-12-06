@@ -4,7 +4,7 @@
 
 Una ventana interactiva al comportamiento climático del planeta: globo 3D, cartografía regional y datos de NASA POWER, NASA NEX-GDDP-CMIP6 y Open-Meteo, cada uno con su fuente, su método y sus limitaciones a la vista.
 
-Versión: **0.21.0-rc.1** (candidata; **auditoría y corrección de Predicciones NASA en móviles**: capa térmica y advertencias, ver `docs/AUDITORIA-MOVIL-PREDICCIONES.md`). 0.20 hizo el **cambio de marca de GeoClimate a AETHERSCOPE** (`docs/DISENO.md`). 0.19 hizo el **rediseño final y la preparación para producción en Vercel** (`docs/PRODUCCION-VERCEL.md`). 0.18 añadió el **simulador de temperatura global** (`docs/SIMULADOR-GLOBAL.md`). 0.17 añadió **Noticias ambientales** (`docs/NOTICIAS.md`). 0.16 añadió la optimización de rendimiento y los niveles de calidad gráfica (`docs/RENDIMIENTO.md`). La integración NASA de 0.10.0-rc.3 se verificó con datos reales. 0.11 añadió la ayuda «¿Qué significa?», 0.12 la evaluación de cambios y el mapa 2D, 0.13 los datos reutilizables y la ubicación en Predicciones, y esta candidata añade la interfaz en **español e inglés** (selector ES | EN). Las versiones 0.8.0 y 0.9.0-rc.1 se conservan en sus ZIP originales.
+Versión: **0.25.0-rc.1** (candidata; **integración del simulador climático con la biodiversidad**: panel «Impacto ecológico» en Simulación y motor ecológico con seis resultados, ver `docs/LABORATORIO-ECOLOGICO.md`). 0.24 optimizó las descargas y amplió la biblioteca biológica (`docs/DESCARGAS.md`). 0.23 hizo la **renovación visual** (`docs/DISENO.md`). 0.22 añadió la **biodiversidad de Colombia y el laboratorio de simulación ecológica** (`docs/BIODIVERSIDAD.md`, `docs/LABORATORIO-ECOLOGICO.md`). 0.21 hizo la **auditoría de Predicciones NASA en móviles** (`docs/AUDITORIA-MOVIL-PREDICCIONES.md`). 0.20 hizo el **cambio de marca de GeoClimate a AETHERSCOPE** (`docs/DISENO.md`). 0.19 hizo el **rediseño final y la preparación para producción en Vercel** (`docs/PRODUCCION-VERCEL.md`). 0.18 añadió el **simulador de temperatura global** (`docs/SIMULADOR-GLOBAL.md`). 0.17 añadió **Noticias ambientales** (`docs/NOTICIAS.md`). 0.16 añadió la optimización de rendimiento y los niveles de calidad gráfica (`docs/RENDIMIENTO.md`). La integración NASA de 0.10.0-rc.3 se verificó con datos reales. 0.11 añadió la ayuda «¿Qué significa?», 0.12 la evaluación de cambios y el mapa 2D, 0.13 los datos reutilizables y la ubicación en Predicciones, y esta candidata añade la interfaz en **español e inglés** (selector ES | EN). Las versiones 0.8.0 y 0.9.0-rc.1 se conservan en sus ZIP originales.
 
 ## Instalación y ejecución
 
@@ -23,7 +23,7 @@ Nota: el `package-lock.json` heredado de v0.8.0 declara `maplibre-gl` pero no co
 
 ## Qué incluye
 
-AetherScope se organiza en cuatro secciones sobre **un único globo 3D persistente**:
+AetherScope se organiza en siete secciones; las cuatro primeras comparten **un único globo 3D persistente**:
 
 1. **Globo**: exploración del planeta y cartografía regional con MapLibre (al acercar el globo o con «Región»), búsqueda mundial, coordenadas manuales, geolocalización, tiempo actual (Open-Meteo), historial diario (Open-Meteo Archive), clima mensual (NASA POWER) y la tabla de fuentes.
 2. **Predicciones NASA**, con dos modos:
@@ -33,6 +33,11 @@ AetherScope se organiza en cuatro secciones sobre **un único globo 3D persisten
    Ambos usan el selector de años 1950–2100, los escenarios SSP2-4.5 y SSP5-8.5 y la serie anual 1950–2100 del punto elegido.
 3. **Simulación**: laboratorio hipotético donde el usuario cambia temperatura, humedad, precipitación y radio, y el planeta reacciona según reglas visuales transparentes. No son datos reales.
 4. **Agricultura**: sección reservada, sin funciones todavía.
+5. **Biodiversidad y riesgo ambiental** (0.22): fauna y flora registradas en Colombia según GBIF y SiB Colombia, con la categoría nacional de amenaza (Resolución 0126 de 2024), la global de la UICN, fotos con licencia abierta y la evidencia de sensibilidad climática disponible. Empieza en La Loma y El Paso (Cesar) y admite cualquier departamento o municipio. Otros países aparecen como «Próximamente», sin consultas. Detalle: [docs/BIODIVERSIDAD.md](docs/BIODIVERSIDAD.md).
+6. **Laboratorio de simulación ecológica** (0.22): escenarios hipotéticos de temperatura, lluvia y humedad para una zona; cada especie queda como Estable, Estrés potencial, Riesgo elevado o Evidencia insuficiente según límites térmicos medidos (GlobTherm) y envolventes climáticas estimadas de sus registros. Funciona sin red una vez preparada la zona. Son resultados de simulación, no advertencias reales. Detalle: [docs/LABORATORIO-ECOLOGICO.md](docs/LABORATORIO-ECOLOGICO.md).
+7. **Noticias ambientales** (0.17).
+
+El contrato de datos para futuros sensores (PMS5003, BME280) está definido pero no conectado: [docs/IOT-CONTRATO.md](docs/IOT-CONTRATO.md).
 
 En Globo, Predicciones y Simulación se puede alternar entre **globo 3D y mapa 2D** (MapLibre, misma cartografía OpenStreetMap que la vista regional). Ambos muestran las mismas capas, colores y símbolos; la ubicación, los filtros y la ficha abierta se conservan al cambiar.
 
@@ -51,7 +56,13 @@ La evaluación de cambios está documentada en la sección 1b de la metodología
 ```
 src/
   main.jsx, App.jsx                capa del globo, navegación, secciones
-  sections/                        GlobeSection, PredictionsSection, SimulationSection, AgricultureSection
+  sections/                        GlobeSection, PredictionsSection, SimulationSection, AgricultureSection,
+                                   NewsSection, BiodiversitySection, EcoLabSection
+  coverage/                        países y zonas disponibles o «Próximamente», ecosistemas (0.22)
+  biodiversity/                    modelo de especie, licencias, caché, cliente HTTP y adaptadores
+                                   (sources/gbif, checklists, inaturalist) (0.22)
+  ecosim/                          motor de simulación ecológica, envolventes y preparación de datos (0.22)
+  iot/                             contrato de datos de sensores, sin conexión (0.22)
   hooks/                           useLocationSelection, useCurrentWeather, useGlobalProjection, useChangeEvaluation, useElementWidth
   services/                        geocoding, weather, historicalWeather, nasaPower, nexGddp (serie de un punto),
                                    nexGddpGlobal (campo global tasmax y pr), annualFieldCache (caché de resúmenes anuales),
@@ -69,6 +80,8 @@ src/
 tests/                             pruebas de servicios y reglas (node:test, fetch simulado)
 scripts/build-nex-datasets.mjs     generador de conjuntos precalculados (se ejecuta fuera del navegador)
 public/data/nex/v1/                conjuntos precalculados y manifest.json (vacío hasta generarlos)
+public/data/biodiversity/          lista oficial de especies amenazadas (Res. 0126/2024) y límites GlobTherm (0.22)
+public/data/climate/               climatología NASA POWER del Neotrópico para envolventes (0.22)
 docs/                              auditorías, diseño, metodología, pruebas
 ```
 
@@ -85,6 +98,10 @@ No se añadió ninguna dependencia (los lectores OPeNDAP y NetCDF-3 son propios)
 - Globo 3D: [react-globe.gl](https://github.com/vasturiano/react-globe.gl); texturas de [three-globe](https://github.com/vasturiano/three-globe) 2.45.6.
 - Cartografía: [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) y © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright). El servidor estándar de teselas tiene una [política de uso](https://operations.osmfoundation.org/policies/tiles/); para despliegues públicos con mucho tráfico configura un proveedor propio o contratado.
 - Tipografía: Archivo (Google Fonts), con fuentes del sistema como respaldo.
+
+- Descripciones de especies (0.24): resúmenes de Wikipedia (CC BY-SA) servidos por iNaturalist; distribución y hábitat de las listas de especies publicadas en GBIF, cada una con su fuente.
+- Biodiversidad (0.22): [GBIF.org](https://www.gbif.org) (registros, taxonomía, nombres, fotos; cada registro con la licencia de su conjunto de datos), incluidos los datos publicados por [SiB Colombia](https://biodiversidad.co); MinAmbiente, Resolución 0126 de 2024 ([doi:10.15472/frowz3](https://doi.org/10.15472/frowz3), CC0); Lista Roja de la UICN vía GBIF (uso no comercial); Catálogo de Plantas y Líquenes de Colombia ([doi:10.15472/7avdhn](https://doi.org/10.15472/7avdhn), CC BY); [iNaturalist](https://www.inaturalist.org) (nombres y fotos con licencia abierta); GlobTherm ([doi:10.1038/sdata.2018.22](https://doi.org/10.1038/sdata.2018.22), CC0); Pizano y García (eds.) 2014, *El bosque seco tropical en Colombia*, Instituto Humboldt.
+- Laboratorio ecológico (0.22): climatología [NASA POWER](https://power.larc.nasa.gov) (MERRA-2, 2001–2025) y NASA NEX-GDDP-CMIP6 (2005–2014).
 
 Revisa los [términos de Open-Meteo](https://open-meteo.com/en/terms) antes de publicar o monetizar el proyecto.
 

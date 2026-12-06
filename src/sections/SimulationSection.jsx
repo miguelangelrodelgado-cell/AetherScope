@@ -6,6 +6,8 @@ import { formatNumber } from '../components/charts/scale.js';
 import { prefersReducedMotion } from '../components/GlobeView.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import GlobalSimulator from '../components/simulation/GlobalSimulator.jsx';
+import EcoImpactPanel from '../components/ecosim/EcoImpactPanel.jsx';
+import { localChangeFromRegion } from '../ecosim/impact.js';
 
 const DEFAULT_START = 15;
 
@@ -32,6 +34,9 @@ function RegionSimulator({ location, onLayers, globeApi, modeSwitch }) {
   const start = reference ?? DEFAULT_START;
   const [target, setTarget] = useState(45);
   const [humidity, setHumidity] = useState(50);
+  // 0.25: the starting humidity (50 %) is a control default, not a value of
+  // the place: «Impacto ecológico» applies humidity only once it is moved.
+  const [humidityTouched, setHumidityTouched] = useState(false);
   const [precipitation, setPrecipitation] = useState(0);
   const [radiusKm, setRadiusKm] = useState(600);
   const [current, setCurrent] = useState(start);
@@ -61,6 +66,9 @@ function RegionSimulator({ location, onLayers, globeApi, modeSwitch }) {
   useEffect(() => { if (running && current === target) setRunning(false); }, [running, current, target]);
 
   const effects = useMemo(() => effectsFor({ temperature: current, humidity, precipitation }), [current, humidity, precipitation]);
+  // 0.25: local change for «Impacto ecológico» (the displayed temperature, so it follows «Iniciar»).
+  const referenceHumidity = Number.isFinite(weather.data?.humidity) ? weather.data.humidity : null;
+  const localChange = useMemo(() => localChangeFromRegion({ simulated: current, reference, humidity: humidityTouched ? humidity : null, referenceHumidity }), [current, reference, humidity, humidityTouched, referenceHumidity]);
 
   useEffect(() => {
     if (!location) { onLayers({}); return; }
@@ -85,6 +93,7 @@ function RegionSimulator({ location, onLayers, globeApi, modeSwitch }) {
     setRunning(false);
     setTarget(45);
     setHumidity(50);
+    setHumidityTouched(false);
     setPrecipitation(0);
     setRadiusKm(600);
     setCurrent(start);
@@ -131,7 +140,7 @@ function RegionSimulator({ location, onLayers, globeApi, modeSwitch }) {
           </div>
 
           <NumberSlider id="sim-t" label={t('Temperatura objetivo')} value={target} onChange={value => { setTarget(value); }} limits={SIM_LIMITS.temperature} />
-          <NumberSlider id="sim-h" label={t('Humedad relativa')} value={humidity} onChange={setHumidity} limits={SIM_LIMITS.humidity} />
+          <NumberSlider id="sim-h" label={t('Humedad relativa')} value={humidity} onChange={value => { setHumidity(value); setHumidityTouched(true); }} limits={SIM_LIMITS.humidity} />
           <NumberSlider id="sim-p" label={t('Precipitación')} value={precipitation} onChange={setPrecipitation} limits={SIM_LIMITS.precipitation} />
           <NumberSlider id="sim-r" label={t('Radio de la región')} value={radiusKm} onChange={setRadiusKm} limits={SIM_LIMITS.radiusKm} />
 
@@ -149,6 +158,13 @@ function RegionSimulator({ location, onLayers, globeApi, modeSwitch }) {
           </dl>
         </>
       )}
+
+      <EcoImpactPanel
+        location={location}
+        change={localChange}
+        scenario={reference != null ? t('Escenario: {value} °C simulados frente a {reference} °C actuales (Open-Meteo); humedad {humidity} %.', { value: formatNumber(current), reference: formatNumber(reference), humidity }) : null}
+        missingChange={!weather.loading && reference == null ? t('No se obtuvo la temperatura actual del lugar (Open-Meteo): sin ella no se puede calcular el cambio local.') : null}
+      />
 
       <details className="source-method">
         <summary>{t('Reglas de la simulación y limitaciones')}</summary>
@@ -184,6 +200,6 @@ export default function SimulationSection({ location, onLayers, globeApi, qualit
     </div>
   );
   return mode === 'planet'
-    ? <GlobalSimulator key="planet" onLayers={onLayers} globeApi={globeApi} modeSwitch={modeSwitch} quality={quality} />
+    ? <GlobalSimulator key="planet" onLayers={onLayers} globeApi={globeApi} modeSwitch={modeSwitch} quality={quality} location={location} />
     : <RegionSimulator key="region" location={location} onLayers={onLayers} globeApi={globeApi} modeSwitch={modeSwitch} />;
 }

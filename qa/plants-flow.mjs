@@ -1,0 +1,21 @@
+// QA ONLY: runs against the QA preview build with stubs and synthetic fixtures (not part of the app).
+import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
+const [w = '1440', h = '900'] = process.argv.slice(2); const mobile = +w < 861;
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: +w, height: +h }, isMobile: mobile, hasTouch: mobile });
+const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
+await p.goto('file:///home/claude/tools/out/index.html'); await p.evaluate(() => { window.__FIXTURE_DELAY__ = 5; });
+await p.click('.intro-start'); await p.waitForTimeout(2300);
+await p.click(`${mobile ? '.app-nav-bottom' : '.app-nav-top'} >> role=button[name=/Biodiv/]`);
+await p.waitForSelector('.eco-card:not(.is-loading)');
+await p.click('.eco-filters >> text=Toda la flora'); await p.waitForTimeout(800);
+console.log('select plantas visible:', await p.locator('#bio-plants').isVisible());
+await p.selectOption('#bio-plants', 'trees'); await p.waitForTimeout(3000);
+console.log('revisión:', await p.evaluate(() => document.querySelector('.eco-review')?.innerText.replace(/\s+/g, ' ')));
+console.log('grupos:', await p.evaluate(() => [...document.querySelectorAll('.eco-filters .news-chips button')].map(b => b.textContent).join(' | ')));
+await p.selectOption('#bio-plants', 'all'); await p.waitForTimeout(800);
+await p.click('.eco-storage summary');
+await p.waitForTimeout(500);
+console.log('almacenamiento:', await p.evaluate(() => document.querySelector('.eco-storage')?.innerText.replace(/\s+/g, ' ').slice(0, 260)));
+console.log('desbordamiento:', await p.evaluate(() => document.documentElement.scrollWidth - innerWidth));
+console.log(errs.length ? 'ERRORES: ' + errs.join(' | ') : 'sin errores de consola');
+await b.close();

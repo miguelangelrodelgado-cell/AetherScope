@@ -431,3 +431,144 @@ Regresiones (capa térmica, evaluación, oclusión, simulación regional 2D, not
   - NASA THREDDS no respondía (`ERR_CONNECTION_TIMED_OUT`) y la aplicación lo indicó sin inventar datos.
 - **Sin dispositivo físico.**
 - **`npm run build`:** no ejecutado en este entorno, que no tiene `node_modules`. El bundle completo compila con esbuild sin errores.
+
+## 0.22.0-rc.1 — biodiversidad de Colombia y laboratorio ecológico (25 de noviembre de 2026)
+
+### Resumen
+- `npm test`: **160/160** (126 de 0.21 + 34 nuevas: motor 15, biodiversidad 15, ruta NASA y validación 4; i18n ampliado).
+- Compilación de comprobación con esbuild en modo producción: 127 módulos de `src`, 0 errores, 0 avisos. `api/news.js` y `api/nex-annual.js` se cargan como módulos.
+- **No ejecutados:** `npm install`, `npm run build` y `npm run dev` (el entorno no tiene `node_modules` ni acceso a npm). Hay que ejecutar `npm run build` en tu equipo antes de publicar.
+- **Sin dispositivo físico:** las pruebas móviles se hicieron con Chromium en modo móvil (360, 390, 480, 579, 580, 768 px y 844 × 390 en horizontal).
+
+### Datos reales (navegador integrado, equipo del usuario)
+| Prueba | Resultado |
+|---|---|
+| GBIF, especies con registros en El Paso (`gadmGid=COL.12.10_2`, fauna y flora) | 200: 775 especies, 14 129 registros. |
+| GBIF, círculo de 10 km en La Loma | 200: 700 especies, 12 032 registros. |
+| GBIF, filtro UICN CR/EN/VU en El Paso | 200: 17 especies. |
+| GBIF, ficha, nombres comunes y categoría UICN de la especie con más registros (*Attalea butyracea*) | 200: Liliopsida, LC, nombres en español e inglés. |
+| GBIF, fotos con licencia abierta y miniatura de la caché de imágenes con el md5 calculado por `src/biodiversity/md5.js` | Foto CC BY-NC con autor; la miniatura carga (360 × 640). |
+| GBIF, coordenadas para la envolvente (*Rhinella marina*, Neotrópico) | 200: 25 271 registros, 300 por página; 13 de 300 con incertidumbre > 10 km (se descartan). |
+| GBIF, municipios del Cesar (`/geocode/gadm/search`) | 200: 25 municipios. |
+| iNaturalist, nombre en español y foto | 200: nombre común y foto CC BY. |
+| Extracción de datos guardados en el repositorio: Res. 0126/2024 (2104 nombres enlazados al taxón aceptado), GlobTherm (1289 cotejados, 40 en Colombia) y climatología NASA POWER (192 solicitudes) | Hecho con las API públicas; método en el campo `method` de cada archivo. |
+
+### Recorridos de interfaz (vista previa con respuestas sintéticas de GBIF y los archivos estáticos reales)
+| Prueba | Resultado |
+|---|---|
+| Biodiversidad: cobertura (Colombia disponible, 7 países «Próximamente»), tarjetas, filtros por grupo y conservación, ficha con sus 8 secciones, cierre con Escape, cambio de departamento y municipio, paginación | Correcto en 1440, 390 y 360 px. |
+| Laboratorio: preparación, clima de referencia, estados con ΔT 0 (ningún estrés), ΔT +4, ΔP −40, año 2030 de la trayectoria, alertas, detalle de evidencia, restablecer | Correcto. Se encontró y corrigió un fallo: con ΔT = 0 aparecían especies en «Estrés potencial» cuando el clima del lugar caía en el margen de tolerancia de la envolvente. |
+| Volver al laboratorio tras cambiar de sección | Sin descargas nuevas (0 solicitudes). |
+| Inglés en las secciones nuevas | Títulos, filtros y recuentos traducidos. |
+| Errores de consola | Ninguno. Se corrigió un aviso de React por claves repetidas en las alertas. |
+| Desbordamiento horizontal | 0 px. |
+| Barra superior con siete secciones (`nav-fit.mjs`, 14 anchos de 861 a 1960 px, ES y EN) | El selector de idioma siempre dentro de la pantalla. Antes del arreglo se salía entre 861 y 1960 px. |
+| Barra inferior en teléfonos (`navm.mjs`) | Una fila, sin textos cortados, de 360 a 844 px. |
+
+### Regresión
+`thermal-flow`, `news-flow`, `quality-flow`, `gsim-flow`, `occl-flow`, `eval-flow`, `i18n-flow`, `help-flow`, `sim2d`, `mobile-audit` y `shots` (1440 y 390 px): todos terminan sin errores de consola ni desbordamiento. Los recorridos se adaptaron para pulsar la navegación por su nombre accesible, porque en escritorio algunos nombres se muestran ahora como iconos.
+
+## 0.23.0-rc.1 — renovación visual (27 de noviembre de 2026)
+
+### Resumen
+- `npm test`: **161/161** (una nueva: política de fotos de biodiversidad).
+- Compilación de comprobación con esbuild en modo producción: 128 módulos, 0 errores, 0 avisos.
+- **No ejecutados:** `npm install`, `npm run build` y `npm run dev` (el entorno no tiene `node_modules` ni acceso a npm). Hay que ejecutar `npm run build` en tu equipo antes de publicar.
+- **Navegador, no dispositivo físico.** Todas las pruebas de interfaz son de Chromium (Playwright) en modo escritorio y en modo móvil con pantalla táctil emulada. No se probó en teléfonos ni tabletas reales.
+- **Tipografías en la vista previa.** El entorno de pruebas no tiene red, así que las capturas usan sustitutas locales (Lora en lugar de Newsreader, Inter en lugar de Archivo). En tu navegador se cargan las reales desde Google Fonts.
+- El globo y MapLibre se sustituyen por maquetas en la vista previa; los datos de GBIF son sintéticos (nombres «QA»).
+
+### Interfaz
+| Prueba | Resultado |
+|---|---|
+| Rectángulo negro en Simulación (teléfono, 360 y 390 px) | Corregido en su origen: la leyenda mide lo que su contenido (antes ~2000 px) y el globo se ve entero. |
+| Agricultura en el teléfono | La tarjeta queda centrada y completa. |
+| Barra superior de escritorio (`nav-fit.mjs`, 14 anchos de 861 a 1960 px, ES y EN) | El selector de idioma siempre dentro de la pantalla; sin desplazamiento de la navegación. |
+| Barra flotante del teléfono (`navm.mjs`, 360–844 px, ES y EN) | Una fila, sin textos cortados. |
+| Cabecera del teléfono (`topm.mjs`) | Buscador en su propia fila en Globo, Predicciones y Simulación; el nombre de sección no se monta sobre el logotipo. |
+| Biodiversidad y laboratorio (`eco-flow.mjs` a 1440, 390 y 360 px) | Todos los pasos correctos; sin errores de consola; 0 px de desbordamiento. |
+| Filas de especies en el teléfono y cuadrícula en escritorio (`bio-rows.mjs`) | Correcto; créditos de foto visibles. |
+| Inglés en las secciones nuevas (`en-check.mjs`) | Correcto. |
+| Capturas de todas las secciones (`shots.mjs` a 1440, 768, 390 y 360 px) | Sin errores ni desbordamiento. |
+
+### Política de fotos con datos reales (navegador integrado, equipo del usuario)
+Con la misma consulta de foto que ya usaba la aplicación (20 registros con imagen en Colombia): *Didelphis marsupialis* y *Cerdocyon thous* tienen un registro marcado `vitality: dead` cada uno, y *Leptodeira annulata* tres ejemplares de museo; todos quedan fuera. *Rhinella marina*, *Boa constrictor*, *Iguana iguana* y *Tamandua mexicana*: ninguno descartado.
+
+### Regresión
+`thermal-flow`, `news-flow`, `quality-flow`, `gsim-flow`, `occl-flow`, `eval-flow`, `i18n-flow`, `help-flow`, `sim2d` y `mobile-audit`: todos terminan sin errores de consola ni desbordamiento. Varios recorridos se adaptaron para pulsar la navegación por su nombre accesible.
+
+## 0.24.0-rc.1 — descargas y biblioteca biológica (27 de noviembre de 2026)
+
+### Resumen
+- `npm test`: **170/170** (9 nuevas en `tests/downloads.test.js`; grupos nuevos en `tests/biodiversity.test.js`).
+- Compilación de comprobación con esbuild en modo producción: sin errores. **No ejecutados** `npm install` ni `npm run build` (sin `node_modules` ni npm en este entorno).
+- Pruebas de interfaz en Chromium (Playwright), escritorio y móvil emulado; **sin dispositivo físico**.
+
+### Pruebas automáticas nuevas
+| Prueba | Resultado |
+|---|---|
+| Contadores de una tarea (pendientes = solicitados − recibidos − errores) | Correcto |
+| Grupo de trabajo con límite de concurrencia, orden y fallos aislados; cancelación | Correcto |
+| Solicitud compartida: un interesado cancela y el otro recibe la respuesta (1 sola descarga) | Correcto |
+| Solicitud compartida cancelada por todos: no queda colgada | Correcto (se encontró y corrigió un fallo: una solicitud cancelada mientras esperaba plaza se iniciaba igualmente) |
+| Fotos de baja prioridad: nunca más de 2 a la vez en GBIF; un nombre arranca mientras esperan | Correcto |
+| Tiempo agotado: un reintento, no tres | Correcto |
+| Copia caducada usada sin red y marcada; un 404 real no se oculta; fuera del periodo de gracia no se ofrece | Correcto |
+| Laboratorio: interrumpido, resultado parcial guardado, reanudación sin repetir la lista ni las especies hechas, tercera visita sin solicitudes, NASA sin red informada | Correcto |
+
+### Recorridos de navegador (vista previa con respuestas sintéticas)
+| Prueba | Resultado |
+|---|---|
+| Primera visita a Biodiversidad: solicitudes por tipo | 139 solicitudes, **0 repetidas** (se encontró y corrigió un fallo: la cola de fotos se reiniciaba con cada tarjeta nueva y repetía 26 solicitudes) |
+| Segunda visita (recarga) | **0 solicitudes**, tarjetas en < 1 s |
+| Fotos lentas (15 s) y nombres a 1 s, comparado con 0.23 | Primera tarjeta 3,5 s (antes 33,5 s); 24 tarjetas 23,5 s (antes 208,7 s) |
+| Todas las respuestas a 1,5 s, comparado con 0.23 | Primera tarjeta 5,4 s (antes 11,0 s); 24 tarjetas 30,5 s (antes 56,2 s) |
+| Laboratorio: detener en 19 de 60, recargar, continuar | 19 especies visibles al volver; al continuar, solo 41 páginas de coordenadas (las que faltaban) |
+| Filtro de árboles (revisión progresiva) y panel de datos guardados, escritorio y 390 px | Correcto, sin errores ni desbordamiento |
+
+### Datos reales (navegador integrado del usuario, El Paso, caché vacía)
+Lista 15,2 s; primera tarjeta con texto 7,2 s después; 24 tarjetas con texto en 33,0 s, sin errores; índice de fotos de la región 37 s (94 registros con imagen, 71 especies); 22 de 24 especies con foto en 77,9 s sin bloquear el texto; segunda pasada: solo las 5 partes que habían fallado. Política de fotos y fuentes nuevas (distribuciones, perfiles, `all_names`, resumen de Wikipedia) comprobadas contra las API.
+
+### Regresión
+`thermal-flow`, `news-flow`, `quality-flow`, `gsim-flow`, `occl-flow`, `eval-flow`, `i18n-flow`, `help-flow`, `sim2d`, `mobile-audit`, `eco-flow` (1440 y 390 px) y `shots`: sin errores de consola ni desbordamiento.
+
+
+## 0.25.0-rc.1 — integración del simulador con la biodiversidad (2 de diciembre de 2026)
+
+`npm test`: **189 de 189**.
+
+### Pruebas automáticas nuevas (`tests/ecoimpact.test.js`, 18; `tests/downloads.test.js`, 1)
+| Prueba | Resultado |
+|---|---|
+| Seis resultados con envolvente (estable, moderado, fuera) y con límite fisiológico (estrés, incompatibilidad); compatibilidad con los 4 estados | Correcto |
+| ±0,5 °C en el borde del intervalo registrado: siempre «relativamente estable»; +0,6 °C sí cruza | Correcto |
+| +10 °C: todas marcadas como extremo; una especie con CTmax 50 °C sigue estable; cada una según su evidencia | Correcto |
+| Enfriamiento con límite fisiológico; temperatura habitual del lugar nunca como límite | Correcto |
+| Confianza media/baja/insuficiente | Correcto |
+| Cambio local desde «Planeta» (banda del escenario menos banda actual) y desde «Región local» (humedad solo al moverla; sin lluvia) | Correcto |
+| Zona: solo Colombia; reutiliza La Loma (10 km) | Correcto |
+| Redacción: ningún texto afirma muerte, desaparición o sufrimiento | Correcto |
+| Tipos de dato (observado, modelado, hipotético); efectos futuros sin modelo ni valor | Correcto |
+| Archivos de datos: CC0, fecha, método; LT50 no utilizable; insectos extrapolados no utilizables | Correcto |
+| Fusión GlobTherm + curvas; datos de 0.24 reciben los datos térmicos nuevos sin descargar | Correcto |
+| Explicaciones para toda combinación de evidencia y escenario (detectó y corrigió un fallo con enfriamiento) | Correcto |
+| Preparación: incluye las especies de la zona con datos térmicos fuera de las 120 primeras | Correcto |
+
+### Recorridos de navegador (vista previa con respuestas sintéticas)
+| Prueba | Resultado |
+|---|---|
+| Panel cerrado sin coste; cuerpo cargado al abrir | 0,85 s |
+| Planeta +2,0 °C sobre 1850–1900 en La Loma | ΔT local +0,5 °C → ningún aviso |
+| Planeta +6 / −2 °C | ΔT local +4,1 / −3 °C; resultados por especie |
+| Región local, temperatura actual | ΔT 0, humedad sin aplicar hasta moverla → ningún aviso |
+| Región local tras «Iniciar» | ΔT +16 °C, marcado como extremo |
+| Ficha desde el panel (*Anolis lemurinus*, *Rhinella marina*) | Bloques de impacto y térmico completos |
+| 1440 y 390 px | Sin errores ni desbordamiento |
+
+### Datos reales (navegador integrado del usuario, 2 de diciembre de 2026)
+- GlobTherm (Zenodo 4976423) y curvas (Zenodo 6781791) leídos de los archivos originales; nombres cotejados con la API de GBIF.
+- Cobertura térmica de zonas reales: en La Loma (10 y 50 km), Bogotá, Leticia y Santa Marta (25 km), ninguna de las 120 especies con más registros tiene datos térmicos; de ahí la inclusión de las especies con datos térmicos.
+- No se completó una evaluación de envolventes con coordenadas reales: GBIF tardaba 27 s en una consulta de 20 registros y no respondió a las de 300 en más de 5 minutos.
+
+### Regresión
+`eco-flow`, `gsim-flow` (1440 y 390 px), `i18n-flow`, `mobile-audit`, `eval-flow`, `thermal-flow`: sin errores de consola ni desbordamiento. El selector de recuentos de `eco-flow` se actualizó a las clases de los seis resultados.

@@ -88,6 +88,9 @@ function wait(ms, signal) {
 }
 
 async function attempt(url, { signal, label, timeoutMs, headers }) {
+  // Cancelled while waiting for a slot (0.24): do not start the download. The
+  // listener below would never fire for a signal that is already aborted.
+  if (signal?.aborted) throw new DOMException('Solicitud cancelada', 'AbortError');
   const started = Date.now();
   const elapsed = () => Math.round((Date.now() - started) / 100) / 10;
   const timeout = timeoutMs ? new AbortController() : null;

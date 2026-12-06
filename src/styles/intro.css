@@ -10,11 +10,11 @@
 }
 .intro-wordmark { line-height: 0; }
 .intro-wordmark .wordmark { width: min(44vw, 600px); height: auto; overflow: visible; }
-.intro-tagline { color: var(--text); font-size: clamp(1rem, 1.5vw, 1.2rem); font-stretch: var(--wide); letter-spacing: .02em; opacity: 0; animation: fade-in .9s var(--ease) 1.4s forwards; }
+.intro-tagline { color: var(--text); font-family: var(--font-display); font-size: clamp(1.25rem, 2vw, 1.75rem); font-weight: 400; line-height: 1.25; letter-spacing: -0.005em; opacity: 0; animation: fade-in .9s var(--ease) 1.4s forwards; }
 .intro-lede { max-width: 38ch; color: var(--text-2); font-size: var(--fs-md); line-height: 1.55; opacity: 0; animation: fade-in .9s var(--ease) 1.6s forwards; }
 .intro-start {
-  margin-top: 14px; min-height: 50px; padding: 0 34px; border: 1px solid var(--green); border-radius: 999px;
-  background: var(--green); color: #00140a; font-size: var(--fs-md); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; cursor: pointer;
+  margin-top: 14px; min-height: 50px; padding: 0 30px; border: 1px solid var(--green); border-radius: var(--r-md);
+  background: var(--green); color: var(--green-ink); font-size: var(--fs-md); font-weight: 600; letter-spacing: .01em; cursor: pointer;
   opacity: 0; animation: fade-in .9s var(--ease) 1.8s forwards; transition: background-color .2s, color .2s;
 }
 .intro-start:hover { background: var(--green-hover); border-color: var(--green-hover); }

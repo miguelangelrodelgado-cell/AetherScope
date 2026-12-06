@@ -34,3 +34,8 @@ Modo **Planeta** de la sección Simulación. El modo **Región local** (el labor
 - Las 36 bandas son una sola malla en el globo, la misma capa térmica de 0.15–0.16. Mover un control **solo reescribe el búfer de colores** (`updateThermalColors`): no se crean geometrías ni materiales nuevos. En el mapa 2D se actualizan los datos de 36 polígonos de la fuente térmica existente.
 - El globo y el mapa se actualizan como mucho cada 80 ms mientras se arrastra. Lecturas y efectos usan valores diferidos (`useDeferredValue`), y la reproducción avanza un año cada 100 ms.
 - `formatNumber` reutiliza un formateador por idioma y número de decimales. Da el mismo resultado y evita crear un `Intl.NumberFormat` en cada llamada.
+
+
+## Impacto ecológico (0.25)
+
+Al final del panel hay un bloque «Impacto ecológico» que traduce el escenario al punto elegido: cambio local = valor de la banda de latitud del punto para el escenario mostrado menos el de la misma banda para el nivel actual (≈ 1,4 °C sobre 1850–1900), redondeado a 0,1 °C. La precipitación y la humedad no cambian en este modo. El simulador en sí, sus controles, su capa y sus textos no cambian. Método completo en `docs/LABORATORIO-ECOLOGICO.md`.
