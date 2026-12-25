@@ -11,7 +11,7 @@
 ### Por qué una lectura global distinta
 La serie de un punto pide a NCSS un CSV por variable y año. Un mapa mundial hecho así necesitaría miles de solicitudes por año. La vista global lee, para cada año, **un único subconjunto con salto espacial del mismo archivo de NASA**:
 1. Primero OPeNDAP binario (`/thredds/dodsC/…`): `.dds` para conocer las dimensiones y `.dods?tasmax[0:1:T−1][s/2:s:599][s/2:s:1439]`.
-2. Si OPeNDAP falla por red, CORS o error del servidor, NCSS (`/thredds/ncss/grid/…?var=tasmax&horizStride=s&accept=netcdf`), el servicio que ya usa la serie de un punto, devolviendo NetCDF-3.
+2. Si OPeNDAP falla por red, CORS o error del servidor, NCSS (`/thredds/ncss/grid/…?var=tasmax&horizStride=s&accept=netcdf`), el servicio que ya usa la serie de un punto, devolviendo NetCDF-3. NCSS empieza a muestrear en la primera celda del recuadro pedido (`south`, `west`), que se fija para leer exactamente las mismas celdas que OPeNDAP; un año NCSS con otras celdas se descarta y se vuelve a pedir.
 
 Los endpoints de la serie de un punto no cambian. Ambos lectores (`dapBinary.js`, `netcdf3.js`) están escritos sin dependencias externas y tienen pruebas.
 

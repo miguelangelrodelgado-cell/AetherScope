@@ -69,6 +69,32 @@ test('Global: si OPeNDAP falla por red, usa NCSS (NetCDF-3) y lo declara', async
   } finally { m.restore(); }
 });
 
+// NCSS starts sampling at the first cell inside the requested box (checked
+// against NASA): without a box it starts at the first cell of the file.
+test('Global: NCSS lee las mismas celdas que OPeNDAP (10° y 5°)', async () => {
+  const from = (first, count, box) => Array.from({ length: count }, (_, i) => first + 0.25 * i).filter(x => x >= Number(box ?? -999));
+  for (const stride of [40, 20]) {
+    const m = mockFetch(async url => {
+      if (url.includes('/catalog/')) return textResponse('<catalog><dataset name="r1i1p1f1"/></catalog>');
+      const query = new URL(url).searchParams;
+      const every = (_, i) => i % Number(query.get('horizStride')) === 0;
+      const lats = from(-59.875, 600, query.get('south')).filter(every);
+      const lons = from(0.125, 1440, query.get('west')).filter(every);
+      return new Response(buildNetcdf3({ time: 1, lats, lons, valueAt: () => 300 }));
+    });
+    try {
+      const { cells } = await getNexGddpGlobalYear({ year: 2060, scenario: 'ssp245', stride, transports: ['ncss'] });
+      // OPeNDAP reads [stride/2 : stride : last] on both axes.
+      const opendap = [];
+      for (let i = stride / 2; i < 600; i += stride) for (let j = stride / 2; j < 1440; j += stride) {
+        const lon = 0.125 + 0.25 * j;
+        opendap.push(`${-59.875 + 0.25 * i},${lon > 180 ? lon - 360 : lon}`);
+      }
+      assert.deepEqual(cells.map(c => `${c.lat},${c.lon}`), opendap);
+    } finally { m.restore(); }
+  }
+});
+
 test('Global: si ambos transportes fallan, error con ambos motivos y sin datos', async () => {
   const m = mockFetch(async (url) => {
     if (url.includes('/catalog/')) return textResponse('<catalog><dataset name="r1i1p1f1"/></catalog>');

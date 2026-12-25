@@ -32,6 +32,16 @@ test('corrupt or mismatched summaries are rejected, never repaired', () => {
   assert.throws(() => assertAnnualField(record({ cells: [] }), { variable: 'tasmax', year: 2050 }), InvalidAnnualFieldError);
 });
 
+test('NCSS years sampled on other cells than OPeNDAP are rejected (stored by versions before the fix)', () => {
+  const ncss = (lat, lon, stride = 40) => record({ stride, transport: 'NCSS (NetCDF-3)', cells: [{ lat, lon, days: 365, txm: 20, txx: 25, txge35: 0 }] });
+  assert.match(annualFieldProblem(ncss(-49.875, -159.875)) ?? 'ok', /malla/);
+  assert.match(annualFieldProblem(ncss(-54.875, -159.875)) ?? 'ok', /malla/);
+  assert.equal(annualFieldProblem(ncss(-54.875, -64.875)), null);
+  assert.equal(annualFieldProblem(ncss(5.125, 5.125)), null);
+  assert.equal(annualFieldProblem(ncss(-57.375, 2.625, 20)), null);
+  assert.match(annualFieldProblem(ncss(-59.875, 0.125, 20)) ?? 'ok', /malla/);
+});
+
 test('the server route validates its parameters', () => {
   assert.deepEqual(parseNexAnnualQuery({ variable: 'tasmax', year: '2050', scenario: 'ssp585', stride: '20' }), { variable: 'tasmax', year: 2050, scenario: 'ssp585', stride: 20 });
   assert.match(parseNexAnnualQuery({ variable: 'tas', year: '2050', scenario: 'ssp245' }).error, /variable/);
