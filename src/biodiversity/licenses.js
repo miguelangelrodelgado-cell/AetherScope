@@ -32,7 +32,9 @@ const DEEDS = {
 export function normalizeLicense(value) {
   if (!value) return null;
   const text = String(value).trim().toLowerCase();
-  if (CANONICAL[text]) return CANONICAL[text];
+  // Sources store the canonical name ('CC BY-NC'): it must map to itself.
+  const code = text.replace(/\s+/g, '-');
+  if (CANONICAL[code]) return CANONICAL[code];
   if (text.includes('publicdomain/zero') || text.includes('cc0')) return 'CC0';
   const match = text.match(/licenses\/(by(?:-nc)?(?:-sa|-nd)?)\//);
   if (match) return CANONICAL[`cc-${match[1]}`] ?? null;

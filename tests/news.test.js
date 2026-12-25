@@ -68,6 +68,16 @@ test('Noticias: sin fecha válida, antiguas, futuras o sin enlace web no se mues
   assert.equal(unep.link, 'https://www.unep.org/news-and-stories/story/earth-has-two-football-pitches');
 });
 
+test('Noticias: se leen las fechas RSS con el mes abreviado en español (Mongabay Latam)', () => {
+  const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+  months.forEach((month, index) => {
+    const xml = `<rss version="2.0"><channel><item><title>Noticia</title><link>https://es.mongabay.com/nota/</link><pubDate>24 ${month} 2026 18:11:16 +0000</pubDate></item></channel></rss>`;
+    const { items, stats } = normalizeFeed(xml, { ...source, lang: 'es' }, { now: Date.UTC(2026, index, 25) });
+    assert.equal(stats.noDate, 0, month);
+    assert.equal(items[0].publishedAt, new Date(Date.UTC(2026, index, 24, 18, 11, 16)).toISOString());
+  });
+});
+
 test('Noticias: el tema describe el asunto, no una causa', () => {
   assert.equal(categorize('Wildfires burn across Canada'), 'wildfires');
   assert.equal(categorize('Hurricane Melissa makes landfall'), 'weather');

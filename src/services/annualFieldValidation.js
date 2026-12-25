@@ -8,6 +8,7 @@
 // were already computed with the usual conversions (K → °C, kg m⁻² s⁻¹ → mm);
 // they do not change, round or fill anything.
 import { DATA_START_YEAR, DATA_END_YEAR, experimentForYear, isValidDailyCelsius } from './nexGddp.js';
+import { isSampledCell } from './nexGddpGlobal.js';
 
 const STRIDES = [20, 40];
 const MAX_CELLS = { 40: 15 * 36, 20: 30 * 72 }; // strided 600 × 1440 grid
@@ -36,8 +37,11 @@ export function annualFieldProblem(record, { variable, year, scenario, stride } 
   // An incomplete year (fewer days) is not rejected here: the evaluation already
   // judges it by its valid days and marks it insufficient, without filling.
   if (finite(record.timeCount) && (record.timeCount < 1 || record.timeCount > 366)) return `año con ${record.timeCount} días en el archivo`;
+  // Versions up to 0.25.0-rc.1 stored NCSS years sampled on other cells than OPeNDAP.
+  const checkGrid = /^NCSS/.test(record.transport ?? '');
   for (const cell of record.cells) {
     if (!cell || !finite(cell.lat) || !finite(cell.lon) || cell.lat < -90 || cell.lat > 90 || cell.lon < -180 || cell.lon > 180) return 'coordenadas no válidas';
+    if (checkGrid && !isSampledCell(cell, record.stride)) return 'celdas fuera de la malla de muestreo';
     if (!Number.isInteger(cell.days) || cell.days < 1 || cell.days > 366) return `días con datos no válidos (${cell.days})`;
     if (record.variable === 'tasmax') {
       if (!isValidDailyCelsius(cell.txm) || !isValidDailyCelsius(cell.txx) || cell.txx < cell.txm - 1e-6) return 'temperaturas no válidas';

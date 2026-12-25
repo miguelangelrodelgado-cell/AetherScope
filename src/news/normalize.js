@@ -24,6 +24,11 @@ export function excerpt(html, max = NEWS_LIMITS.summaryChars) {
   return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), max * 0.6)).replace(/[\s,;:.–-]+$/, '')}…`;
 }
 
+// Mongabay Latam writes «24 Dic 2026»: Date.parse only knows English months.
+// The other Spanish abbreviations are the same in both languages.
+const SPANISH_MONTHS = { ene: 'Jan', abr: 'Apr', ago: 'Aug', dic: 'Dec' };
+const parseDate = value => Date.parse(String(value ?? '').replace(/\b(ene|abr|ago|dic)\b/i, month => SPANISH_MONTHS[month.toLowerCase()]));
+
 const isHttp = value => /^https?:\/\//i.test(value || '');
 
 function cleanLink(link) {
@@ -49,7 +54,7 @@ export function normalizeFeed(xml, source, { now = Date.now(), limits = NEWS_LIM
   for (const entry of raw) {
     const link = cleanLink(entry.link);
     if (!entry.title || !link) { stats.invalid += 1; continue; }
-    const time = Date.parse(entry.date);
+    const time = parseDate(entry.date);
     if (!Number.isFinite(time) || time > now + 36e5 * 24) { stats.noDate += 1; continue; }
     if (now - time > limits.maxAgeDays * 864e5) { stats.tooOld += 1; continue; }
     const summary = excerpt(entry.summaryHtml, limits.summaryChars);

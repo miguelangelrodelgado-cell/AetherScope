@@ -29,6 +29,8 @@ import { threddsFetch, encodeConstraint, ThreddsRequestError, isConnectivityErro
 const DODS_BASE = `${THREDDS_ROOT}/dodsC/${DATASET_ROOT}`;
 const NCSS_BASE = `${THREDDS_ROOT}/ncss/grid/${DATASET_ROOT}`;
 export const GLOBAL_STRIDES = { 40: '10°', 20: '5°' };
+// Centres of the first cell of the 600 × 1440 files (60° S–90° N, 0–360° E).
+const GRID = { lat: -59.875, lon: 0.125, step: 0.25 };
 export const HOT_DAY_THRESHOLD_C = 35; // ET-SCI / Climpact index TXge35
 
 function dimensionSizes(dds, variable) {
@@ -113,6 +115,18 @@ export const GLOBAL_VARIABLES = ['tasmax', 'pr'];
 const DDS_TIMEOUT_MS = 30000;
 const DATA_TIMEOUT_MS = 180000;
 
+/**
+ * Whether a cell belongs to the sample that OPeNDAP reads ([stride/2:stride:last]
+ * on both axes). Every year of an evaluation must use the same cells.
+ */
+export function isSampledCell({ lat, lon }, stride) {
+  const onAxis = (value, first) => {
+    const steps = ((value - first) / GRID.step - Math.floor(stride / 2)) / stride;
+    return steps > -1e-3 && Math.abs(steps - Math.round(steps)) < 1e-3;
+  };
+  return onAxis(lat, GRID.lat) && onAxis(lon < 0 ? lon + 360 : lon, GRID.lon);
+}
+
 // Transport 1: OPeNDAP binary subset (.dds for dimensions, then .dods).
 // The constraint uses [start:stride:stop]; the brackets MUST be
 // percent-encoded, because Tomcat (which serves THREDDS) answers HTTP 400 to
@@ -138,10 +152,16 @@ async function readViaOpendap({ path, stride, variable, year, signal }) {
 }
 
 // Transport 2: NetCDF Subset Service (the service the point series already
-// uses) returning a NetCDF-3 file of the strided grid.
+// uses) returning a NetCDF-3 file of the strided grid. NCSS starts at the first
+// cell inside the box, so the box starts at the first cell OPeNDAP reads.
 async function readViaNcss({ path, stride, variable, year, signal }) {
+  const edge = first => String(first + (Math.floor(stride / 2) - 0.5) * GRID.step);
   const params = new URLSearchParams({
     var: variable,
+    north: '90',
+    south: edge(GRID.lat),
+    west: edge(GRID.lon),
+    east: '359.99',
     horizStride: String(stride),
     time_start: `${year}-01-01T00:00:00Z`,
     time_end: `${year}-12-31T23:59:59Z`,
