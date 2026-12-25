@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { groupOf, recordKind, summarizeRecords, dataConfidence, iucnCode, mostSevere, isThreatened, vernacularByLanguage, speciesFromGbifTaxon, GROUPS } from '../src/biodiversity/model.js';
-import { normalizeLicense, isShowableLicense } from '../src/biodiversity/licenses.js';
+import { attributionParts, normalizeLicense, isShowableLicense } from '../src/biodiversity/licenses.js';
 import { COUNTRIES, isCountryAvailable, makeRegion, regionQuery, regionProblem, PRESET_REGIONS, regionFromGadm } from '../src/coverage/coverage.js';
 import { ecosystemLinks } from '../src/coverage/ecosystems.js';
 import { parseElevation, nationalConservation } from '../src/biodiversity/sources/checklists.js';
@@ -79,6 +79,15 @@ test('Licencias: solo CC que permiten mostrar la foto; ND y «todos los derechos
   assert.ok(!isShowableLicense('cc-by-nd'));
   assert.ok(!isShowableLicense('All rights reserved'));
   assert.ok(!isShowableLicense(null));
+});
+
+test('Licencias: el crédito de la foto conserva la licencia ya normalizada por la fuente', () => {
+  for (const code of ['cc0', 'cc-by', 'cc-by-sa', 'cc-by-nc', 'cc-by-nc-sa']) {
+    const license = normalizeLicense(code);
+    assert.ok(license, code);
+    assert.equal(attributionParts({ creator: 'Autora', license, source: 'iNaturalist' }).license, license);
+  }
+  assert.ok(!isShowableLicense('CC BY-ND'), 'ND sigue excluida');
 });
 
 test('Cobertura: Colombia disponible; el resto, próximamente y sin consultas', () => {
