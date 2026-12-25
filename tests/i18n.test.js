@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { sep } from 'node:path';
+import { join } from 'node:path/posix';
+import { fileURLToPath } from 'node:url';
 import en from '../src/i18n/en.js';
 import { translate, translateMessage, setActiveLocale, intlLocale } from '../src/i18n/core.js';
 import { formatNumber } from '../src/components/charts/scale.js';
@@ -17,7 +19,8 @@ import { GROUPS, CONFIDENCE_REASONS } from '../src/biodiversity/model.js';
 import { COUNTRIES, PRESET_REGIONS } from '../src/coverage/coverage.js';
 import { ECOSYSTEMS } from '../src/coverage/ecosystems.js';
 
-const SRC = new URL('../src', import.meta.url).pathname;
+// Forward slashes on every platform: the filters and lookups below rely on them.
+const SRC = fileURLToPath(new URL('../src', import.meta.url)).split(sep).join('/');
 const files = [];
 const walk = dir => readdirSync(dir).forEach(name => {
   const path = join(dir, name);

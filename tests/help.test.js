@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { getHelpEntry, getHelpUi, listHelpTopics } from '../src/content/help/index.js';
 
 function sourceFiles(dir) {
@@ -14,7 +15,7 @@ function sourceFiles(dir) {
 
 // Every topic referenced by a component, found statically.
 const used = new Set();
-for (const file of sourceFiles(new URL('../src', import.meta.url).pathname)) {
+for (const file of sourceFiles(fileURLToPath(new URL('../src', import.meta.url)))) {
   const text = readFileSync(file, 'utf8');
   for (const m of text.matchAll(/topic(?:=|:\s*)["'`]((?:nex|eval|globe|weather|history|sim|agri)\.[\w]+)["'`]/g)) used.add(m[1]);
   if (/topic=\{`nex\.\$\{item\.id\}`\}/.test(text)) ['nex.txge35', 'nex.txx', 'nex.txm'].forEach(t => used.add(t));
