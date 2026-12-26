@@ -63,7 +63,7 @@ export async function regionPoint(region, { signal } = {}) {
 export async function absoluteBaseline(point, { signal } = {}) {
   const key = `ecosim:absolute:${point.lat.toFixed(3)},${point.lon.toFixed(3)}|${ABSOLUTE_PERIOD.start}-${ABSOLUTE_PERIOD.end}`;
   const { value, cached: fromCache } = await cached(key, TTL.baseline, async () => {
-    const result = await getNexGddpProjection({ latitude: point.lat, longitude: point.lon, scenario: 'ssp245', startYear: ABSOLUTE_PERIOD.start, endYear: ABSOLUTE_PERIOD.end, signal });
+    const result = await getNexGddpProjection({ latitude: point.lat, longitude: point.lon, scenario: 'ssp245', startYear: ABSOLUTE_PERIOD.start, endYear: ABSOLUTE_PERIOD.end, signal, withPrecipitation: false });
     return {
       meanDailyMax: result.summary.meanDailyMaximum,
       highestDailyMax: result.summary.highestDailyMaximum,

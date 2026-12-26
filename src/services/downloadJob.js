@@ -48,6 +48,32 @@ export function createDownloadJob({ label = '', throttleMs = 120 } = {}) {
 }
 
 /**
+ * Shows the newest of a fast series of values, at most every `ms`.
+ * `flush()` shows the one still waiting at once; `cancel()` drops it.
+ */
+export function throttleLatest(show, ms) {
+  let last = 0;
+  let timer = null;
+  let waiting = false;
+  let latest;
+  const cancel = () => { clearTimeout(timer); waiting = false; };
+  const flush = () => {
+    if (!waiting) return;
+    cancel();
+    last = Date.now();
+    show(latest);
+  };
+  const push = value => {
+    cancel();
+    latest = value;
+    waiting = true;
+    const rest = ms - (Date.now() - last);
+    if (rest <= 0) flush(); else timer = setTimeout(flush, rest);
+  };
+  return { push, flush, cancel };
+}
+
+/**
  * Run `worker(item)` over `items` with at most `concurrency` at a time,
  * stopping when `signal` aborts. Results keep the order of `items`; a failed
  * item is `{ error }`. `onSettled(item, result, index)` runs as each finishes.

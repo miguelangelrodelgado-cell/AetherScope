@@ -11,7 +11,7 @@ import useSessionState from '../hooks/useSessionState.js';
 import RegionPicker from '../components/biodiversity/RegionPicker.jsx';
 import StatusMessage from '../components/ui/StatusMessage.jsx';
 import DownloadProgress from '../components/biodiversity/DownloadProgress.jsx';
-import { createDownloadJob } from '../services/downloadJob.js';
+import { createDownloadJob, throttleLatest } from '../services/downloadJob.js';
 
 const DEFAULT_SCENARIO = { dT: 0, dP: 0, dRH: 0, horizon: 2050, startYear: 2025 };
 
@@ -39,6 +39,7 @@ export default function EcoLabSection() {
   const [alerts, setAlerts] = useState([]);
   const previous = useRef(null);
   const controller = useRef(null);
+  const partials = useRef(null);
   const alertSeq = useRef(0);
 
   const usableRegion = region.kind === 'radius' || region.level === 2;
@@ -68,24 +69,19 @@ export default function EcoLabSection() {
     const job = createDownloadJob({ label: 'lab' });
     job.subscribe(setJobProgress);
     // Partial results are shown while the rest is prepared, at most every 400 ms.
-    let lastPartial = 0;
-    let trailing = null;
-    const onPartial = value => {
-      const show = () => { lastPartial = Date.now(); trailing = null; if (!c.signal.aborted) setData({ status: 'loading', value }); };
-      clearTimeout(trailing);
-      if (Date.now() - lastPartial >= 400 || value.progress.done >= value.progress.total) show();
-      else trailing = setTimeout(show, 400 - (Date.now() - lastPartial));
-    };
-    prepareRegion(region, { signal: c.signal, job, onPartial, onProgress: (done, total) => setProgress({ done, total }) })
-      .then(value => { clearTimeout(trailing); job.finish(value.complete ? 'done' : 'error'); if (!c.signal.aborted) setData({ status: value.complete ? 'ready' : 'partial', value }); })
+    const shown = throttleLatest(value => { if (!c.signal.aborted) setData({ status: 'loading', value }); }, 400);
+    partials.current = shown;
+    prepareRegion(region, { signal: c.signal, job, onPartial: shown.push, onProgress: (done, total) => setProgress({ done, total }) })
+      .then(value => { shown.cancel(); job.finish(value.complete ? 'done' : 'error'); if (!c.signal.aborted) setData({ status: value.complete ? 'ready' : 'partial', value }); })
       .catch(error => {
-        clearTimeout(trailing);
+        shown.flush();
         job.finish(error.name === 'AbortError' ? 'cancelled' : 'error');
         if (error.name === 'AbortError') return;
         setData(prev => (prev.value?.species?.length ? { status: 'partial', value: prev.value, error: error.message } : { status: 'error', error: error.message }));
       });
   };
   const stop = () => {
+    partials.current?.flush(); // the count shown is what has been prepared
     controller.current?.abort();
     setData(prev => (prev.value?.species?.length ? { status: 'partial', value: { ...prev.value, complete: false } } : { status: 'idle' }));
   };

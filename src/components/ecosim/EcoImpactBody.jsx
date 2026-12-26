@@ -8,7 +8,7 @@ import { coverageAt, zoneForPoint, ZONE_RADII_KM, DEFAULT_ZONE_KM, OUTCOME_TEXT 
 import { thermalLimits } from '../../biodiversity/sources/checklists.js';
 import { nationalThreats, speciesCard } from '../../biodiversity/species.js';
 import { regionPhotoIndex } from '../../biodiversity/sources/gbif.js';
-import { createDownloadJob } from '../../services/downloadJob.js';
+import { createDownloadJob, throttleLatest } from '../../services/downloadJob.js';
 import useSessionState from '../../hooks/useSessionState.js';
 import StatusMessage from '../ui/StatusMessage.jsx';
 import DownloadProgress from '../biodiversity/DownloadProgress.jsx';
@@ -57,6 +57,7 @@ export default function EcoImpactBody({ location, change, scenario, missingChang
   const [shown, setShown] = useState(PAGE);
   const [open, setOpen] = useState(null);
   const controller = useRef(null);
+  const partials = useRef(null);
 
   useEffect(() => { thermalLimits().then(setLimits).catch(() => setLimits(null)); }, []);
 
@@ -90,24 +91,19 @@ export default function EcoImpactBody({ location, change, scenario, missingChang
     setProgress({ done: 0, total: 0 });
     const job = createDownloadJob({ label: 'impact' });
     job.subscribe(setJobProgress);
-    let last = 0;
-    let trailing = null;
-    const onPartial = value => {
-      const show = () => { last = Date.now(); trailing = null; if (!c.signal.aborted) setData({ status: 'loading', value }); };
-      clearTimeout(trailing);
-      if (Date.now() - last >= 600 || value.progress.done >= value.progress.total) show();
-      else trailing = setTimeout(show, 600 - (Date.now() - last));
-    };
-    prepareRegion(zone, { signal: c.signal, job, onPartial, onProgress: (done, total) => setProgress({ done, total }) })
-      .then(value => { clearTimeout(trailing); job.finish(value.complete ? 'done' : 'error'); if (!c.signal.aborted) setData({ status: value.complete ? 'ready' : 'partial', value }); })
+    const shown = throttleLatest(value => { if (!c.signal.aborted) setData({ status: 'loading', value }); }, 600);
+    partials.current = shown;
+    prepareRegion(zone, { signal: c.signal, job, onPartial: shown.push, onProgress: (done, total) => setProgress({ done, total }) })
+      .then(value => { shown.cancel(); job.finish(value.complete ? 'done' : 'error'); if (!c.signal.aborted) setData({ status: value.complete ? 'ready' : 'partial', value }); })
       .catch(error => {
-        clearTimeout(trailing);
+        shown.flush();
         job.finish(error.name === 'AbortError' ? 'cancelled' : 'error');
         if (error.name === 'AbortError') return;
         setData(prev => (prev.value?.species?.length ? { status: 'partial', value: prev.value, error: error.message } : { status: 'error', error: error.message }));
       });
   };
   const stop = () => {
+    partials.current?.flush(); // the count shown is what has been prepared
     controller.current?.abort();
     setData(prev => (prev.value?.species?.length ? { status: 'partial', value: { ...prev.value, complete: false } } : { status: 'idle' }));
   };

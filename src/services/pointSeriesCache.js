@@ -2,7 +2,7 @@
 //
 // «Proyecciones climáticas» and the ecological lab read, for one point, one
 // NCSS point subset per variable and year (10 years × 2 variables = 20
-// requests). Before 0.24 nothing was kept: every visit to the same place
+// requests; the lab reads temperature only, 10). Before 0.24 nothing was kept: every visit to the same place
 // downloaded them again. This cache stores each answer as received (daily
 // values already converted by parsePointCsv, plus realization and dataset
 // path for provenance). It does not change any request: on a miss the same
