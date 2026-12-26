@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { encodeDataset, decodeDatasetYear, buildDataset, datasetPath, getStaticYear, resetDatasetSession, DATASET_ROOT } from '../src/services/nexDatasets.js';
@@ -91,4 +92,15 @@ test('Caché: sin conexión se usa el manifiesto guardado y los datos guardados;
     assert.equal(await getAnnualField({ variable: 'tasmax', year: 1981, scenario: 'ssp245', stride: 40, cacheOnly: true }), null);
     await assert.rejects(getAnnualField({ variable: 'tasmax', year: 1981, scenario: 'ssp245', stride: 40 }), /conectar|NASA|fetch/i);
   } finally { offline.restore(); }
+});
+
+test('vercel.json: el manifiesto se revalida siempre (en Vercel gana la última regla que coincide)', () => {
+  const { headers } = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
+  const cacheFor = path => headers
+    .filter(rule => new RegExp(`^${rule.source}$`).test(path))
+    .flatMap(rule => rule.headers)
+    .filter(header => header.key === 'Cache-Control')
+    .at(-1)?.value;
+  assert.match(cacheFor('/data/nex/v1/manifest.json'), /max-age=0, must-revalidate/);
+  assert.match(cacheFor('/data/nex/v1/tasmax/historical/s40/1981-1990.json'), /max-age=3600/);
 });
