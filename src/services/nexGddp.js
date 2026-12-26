@@ -402,6 +402,7 @@ async function fetchVariable({
   );
 }
 
+// `precipitationRows` is null when precipitation was not requested.
 function summarizeYear(year, temperatureRows, precipitationRows) {
   const temperaturesC = temperatureRows
     .map(row => kelvinToCelsius(row.raw))
@@ -410,10 +411,10 @@ function summarizeYear(year, temperatureRows, precipitationRows) {
   // NEX pr is a daily mean precipitation rate in kg m-2 s-1.
   // For liquid-water equivalent, 1 kg m-2 = 1 mm.
   const dailyPrecipitationMm = precipitationRows
-    .map(row => precipitationRateToMmPerDay(row.raw))
-    .filter(isValidDailyMm);
+    ?.map(row => precipitationRateToMmPerDay(row.raw))
+    .filter(isValidDailyMm) ?? null;
 
-  if (!temperaturesC.length || !dailyPrecipitationMm.length) {
+  if (!temperaturesC.length || dailyPrecipitationMm?.length === 0) {
     throw new Error(`No hay suficientes datos válidos para resumir el año ${year}.`);
   }
 
@@ -421,9 +422,9 @@ function summarizeYear(year, temperatureRows, precipitationRows) {
     year,
     meanDailyMaximum: temperaturesC.reduce((sum, value) => sum + value, 0) / temperaturesC.length,
     absoluteDailyMaximum: Math.max(...temperaturesC),
-    annualPrecipitation: dailyPrecipitationMm.reduce((sum, value) => sum + value, 0),
+    annualPrecipitation: dailyPrecipitationMm?.reduce((sum, value) => sum + value, 0) ?? null,
     temperatureDays: temperaturesC.length,
-    precipitationDays: dailyPrecipitationMm.length
+    precipitationDays: dailyPrecipitationMm?.length ?? null
   };
 }
 
@@ -454,6 +455,11 @@ async function runWithConcurrency(items, limit, worker, signal, onProgress) {
   return results;
 }
 
+/**
+ * Annual summaries of one point for up to 10 years. With
+ * `withPrecipitation: false` only tasmax is requested (half the files) and
+ * the precipitation fields are null.
+ */
 export async function getNexGddpProjection({
   latitude,
   longitude,
@@ -461,7 +467,8 @@ export async function getNexGddpProjection({
   startYear,
   endYear,
   signal,
-  onProgress
+  onProgress,
+  withPrecipitation = true
 }) {
   const lat = Number(latitude);
   const lng = Number(longitude);
@@ -488,7 +495,7 @@ export async function getNexGddpProjection({
     const yearScenario = experimentForYear(year, scenario);
     return [
       { year, scenario: yearScenario, variable: 'tasmax' },
-      { year, scenario: yearScenario, variable: 'pr' }
+      ...(withPrecipitation ? [{ year, scenario: yearScenario, variable: 'pr' }] : [])
     ];
   });
   const catalogCache = new Map();
@@ -538,10 +545,10 @@ export async function getNexGddpProjection({
   const annualRows = [];
   years.forEach(year => {
     const record = byYear.get(year);
-    if (!record?.tasmax || !record?.pr) return;
+    if (!record?.tasmax || (withPrecipitation && !record.pr)) return;
     try {
       annualRows.push({
-        ...summarizeYear(year, record.tasmax, record.pr),
+        ...summarizeYear(year, record.tasmax, withPrecipitation ? record.pr : null),
         // Provenance only: which experiment this year was routed to.
         experiment: year <= HISTORICAL_END_YEAR ? 'historical' : scenario
       });
@@ -591,7 +598,7 @@ export async function getNexGddpProjection({
     annualRows,
     summary: {
       meanDailyMaximum: average('meanDailyMaximum'),
-      meanAnnualPrecipitation: average('annualPrecipitation'),
+      meanAnnualPrecipitation: withPrecipitation ? average('annualPrecipitation') : null,
       highestDailyMaximum: Math.max(...annualRows.map(row => row.absoluteDailyMaximum))
     }
   };

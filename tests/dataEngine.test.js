@@ -6,6 +6,8 @@ import { threddsFetch } from '../src/services/threddsRequest.js';
 import { cached, readCache, writeCache, TTL } from '../src/biodiversity/store.js';
 import { absoluteBaseline, retryAbsolute } from '../src/ecosim/prepare.js';
 import { reverseGeocode } from '../src/services/reverseGeocoding.js';
+import { getNexGddpProjection } from '../src/services/nexGddp.js';
+import * as downloadJob from '../src/services/downloadJob.js';
 import { mockFetch, textResponse } from './helpers.js';
 
 const tick = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -137,4 +139,50 @@ test('Referencia climática: «Reintentar» funciona sin señal de cancelación'
     assert.equal(next.baseline.absolute.years, 10);
     assert.equal(next.absoluteError, null);
   } finally { m.restore(); }
+});
+
+test('Referencia climática: solo descarga la temperatura; la serie del punto sigue pidiendo ambas', async () => {
+  const m = mockFetch(url => {
+    if (url.includes('catalog')) return textResponse('', 404);
+    const params = new URL(url).searchParams;
+    const name = params.get('var');
+    return textResponse(`time,${name}\n${params.get('time_start').slice(0, 10)}T12:00:00Z,${name === 'pr' ? 0.0001 : 300}\n`);
+  });
+  const count = name => m.calls.filter(url => url.includes(`var=${name}&`)).length;
+  const signal = new AbortController().signal;
+  try {
+    const baseline = await absoluteBaseline({ lat: 6, lon: -71 }, { signal });
+    assert.deepEqual([count('tasmax'), count('pr')], [10, 0]);
+    assert.ok(Math.abs(baseline.meanDailyMax - 26.85) < 1e-9);
+    assert.ok(Math.abs(baseline.highestDailyMax - 26.85) < 1e-9);
+    assert.equal(baseline.years, 10);
+
+    m.calls.length = 0;
+    const series = await getNexGddpProjection({ latitude: 6, longitude: -71, scenario: 'ssp245', startYear: 2005, endYear: 2006, signal });
+    assert.deepEqual([count('tasmax'), count('pr')], [2, 2]);
+    assert.ok(Math.abs(series.summary.meanAnnualPrecipitation - 8.64) < 1e-9);
+    assert.equal(series.summary.meanDailyMaximum, baseline.meanDailyMax);
+  } finally { m.restore(); }
+});
+
+test('Resultados parciales: al detener se muestra el último, no el del último refresco', async () => {
+  const shown = [];
+  const partials = downloadJob.throttleLatest(value => shown.push(value), 40);
+  [6, 7, 19].forEach(partials.push);
+  assert.deepEqual(shown, [6], 'los siguientes esperan al refresco');
+  partials.flush();
+  assert.deepEqual(shown, [6, 19]);
+  partials.flush();
+  await tick(60);
+  assert.deepEqual(shown, [6, 19], 'nada se muestra dos veces');
+
+  partials.push(20);
+  partials.push(21);
+  await tick(60);
+  assert.deepEqual(shown, [6, 19, 20, 21], 'sin detener, el último llega solo');
+
+  partials.push(22);
+  partials.cancel();
+  await tick(60);
+  assert.deepEqual(shown, [6, 19, 20, 21], 'cancelado: no se muestra');
 });
