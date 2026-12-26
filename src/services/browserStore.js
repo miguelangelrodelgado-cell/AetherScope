@@ -1,9 +1,9 @@
+import { createSharedLoads } from './sharedLoads.js';
+
 // Store with expiry in this browser: memory for the session plus IndexedDB.
-// Used by the biodiversity library and by the climate copies, each with its
-// own database. Every entry records when it was fetched and its time-to-live.
+// Used by every kind of saved data (see savedData.js), each with its own database. Every entry records when it was fetched and its time-to-live.
 // Nothing here invents or fills data: a miss means the source is asked again.
 
-const STORE = 'entries';
 const SCHEMA = 1;
 export const DAY = 24 * 3600 * 1000;
 const DEFAULT_TTL = 30 * DAY;
@@ -12,9 +12,16 @@ const graceFor = ttl => Math.max(ttl, 30 * DAY);
 // Failures of the connection or the service: an old copy may be used. A
 // rejection or a «not found» is an answer and is never hidden by a copy.
 const CONNECTIVITY = new Set(['network', 'timeout', 'unreachable', 'rate-limit', 'server']);
+export const isUnavailable = error => CONNECTIVITY.has(error?.kind);
 
-export function createBrowserStore({ dbName, memoryLimit = 1500 }) {
+/**
+ * `upgrade(row)` reads rows that an earlier version stored in another shape
+ * (without `value`) and returns { value, storedAt, ttl }.
+ */
+export function createBrowserStore({ dbName, storeName: STORE = 'entries', memoryLimit = 1500, upgrade }) {
   const memory = new Map();
+  const share = createSharedLoads();
+  const asEntry = row => (row && upgrade && !('value' in row) ? upgrade(row) : row);
   let dbPromise = null;
 
   function remember(key, entry) {
@@ -61,7 +68,7 @@ export function createBrowserStore({ dbName, memoryLimit = 1500 }) {
   async function readEntry(key) {
     const inMemory = memory.get(key);
     if (inMemory) { remember(key, inMemory); return inMemory; }
-    const stored = await dbOp('readonly', store => store.get(key));
+    const stored = asEntry(await dbOp('readonly', store => store.get(key)));
     if (stored) remember(key, stored);
     return stored;
   }
@@ -91,43 +98,26 @@ export function createBrowserStore({ dbName, memoryLimit = 1500 }) {
     await dbOp('readwrite', store => store.delete(key));
   }
 
-  const pending = new Map();
-
   /**
-   * Cached value for `key`, or the result of `load()` (stored on success).
-   * Concurrent callers share one load; when the caller that started it cancels,
-   * the others load the value themselves. Returns { value, storedAt, cached, stale }.
-   * When `load()` fails for connectivity reasons and an expired copy exists
-   * (within its grace period), that copy is returned with `stale: true`.
+   * Cached value for `key`, or the result of `load(signal)` (stored on success).
+   * Concurrent callers share one load, cancelled only when all of them cancel.
+   * Returns { value, storedAt, cached, stale }.
+   * When the load fails for connectivity reasons and an expired copy exists
+   * (within its grace period), that copy is returned with `stale: true`,
+   * unless `allowStale` is false.
    */
-  async function cached(key, ttl, load) {
+  async function cached(key, ttl, load, { signal, allowStale = true } = {}) {
     const entry = await readEntry(key);
-    const now = Date.now();
-    if (fresh(entry, ttl, now)) return { ...entry, cached: true, stale: false };
-    if (pending.has(key)) {
-      try {
-        return await pending.get(key);
-      } catch (error) {
-        // Cancelled by the caller that started it. If this caller has cancelled
-        // too, its own `load` rejects at once.
-        if (error?.name === 'AbortError') return cached(key, ttl, load);
-        throw error;
+    if (fresh(entry, ttl, Date.now())) return { ...entry, cached: true, stale: false };
+    try {
+      const written = await share(key, async sharedSignal => writeCache(key, await load(sharedSignal), Date.now(), ttl), { signal });
+      return { ...written, cached: false, stale: false };
+    } catch (error) {
+      if (allowStale && isUnavailable(error) && usableStale(entry, ttl, Date.now())) {
+        return { ...entry, cached: true, stale: true, staleReason: error.message };
       }
+      throw error;
     }
-    const promise = (async () => {
-      try {
-        const value = await load();
-        const written = await writeCache(key, value, Date.now(), ttl);
-        return { ...written, cached: false, stale: false };
-      } catch (error) {
-        if (error?.name !== 'AbortError' && CONNECTIVITY.has(error?.kind) && usableStale(entry, ttl, Date.now())) {
-          return { ...entry, cached: true, stale: true, staleReason: error.message };
-        }
-        throw error;
-      }
-    })().finally(() => pending.delete(key));
-    pending.set(key, promise);
-    return promise;
   }
 
   /** Delete entries whose TTL and grace period are over. Returns how many were deleted. */
@@ -141,7 +131,7 @@ export function createBrowserStore({ dbName, memoryLimit = 1500 }) {
         request.onsuccess = () => {
           const cursor = request.result;
           if (!cursor) { resolve(deleted); return; }
-          const entry = cursor.value;
+          const entry = asEntry(cursor.value);
           const ttl = entry?.ttl ?? DEFAULT_TTL;
           if (!entry || !Number.isFinite(entry.storedAt) || now - entry.storedAt > ttl + graceFor(ttl)) {
             cursor.delete();

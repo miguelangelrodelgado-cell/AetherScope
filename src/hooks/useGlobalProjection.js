@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { getAnnualField, peekAnnualField } from '../services/annualFieldCache.js';
-import { isConnectivityError } from '../services/threddsRequest.js';
+import { getAnnualField } from '../services/annualFieldCache.js';
+import { isConnectivityError, resetThreddsBreaker } from '../services/threddsRequest.js';
 
 /**
  * Global NEX field (tasmax) for the committed year. Results come from the
@@ -19,8 +19,7 @@ export default function useGlobalProjection({ year, scenario, stride, enabled = 
     const args = { variable: 'tasmax', year, scenario, stride };
     // Never show another year's field while this one loads.
     setState({ data: null, loading: true, error: '', connectivity: false, year });
-    peekAnnualField(args)
-      .then(cached => cached || getAnnualField({ ...args, signal: controller.signal, catalogCache: catalogCache.current }))
+    getAnnualField({ ...args, signal: controller.signal, catalogCache: catalogCache.current })
       .then(data => {
         if (controller.signal.aborted) return;
         setState({ data, loading: false, error: '', connectivity: false, year });
@@ -37,5 +36,6 @@ export default function useGlobalProjection({ year, scenario, stride, enabled = 
     };
   }, [year, scenario, stride, retry, enabled]);
 
-  return { ...state, retry: () => setRetry(value => value + 1) };
+  // An explicit retry tests the connection again at once.
+  return { ...state, retry: () => { resetThreddsBreaker(); setRetry(value => value + 1); } };
 }

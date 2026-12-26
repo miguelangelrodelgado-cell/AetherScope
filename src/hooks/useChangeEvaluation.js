@@ -116,12 +116,14 @@ export default function useChangeEvaluation({ indicatorId, scenario, year, strid
       for (const y of wanted) {
         const field = await getAnnualField({ variable: indicator.variable, year: y, scenario, stride, cacheOnly: true });
         if (signal.aborted) return;
-        if (field) store(y, field); else pending.push(y);
+        if (field) store(y, field);
+        // Expired years are renewed only if the user allowed downloads.
+        if (!field || (field.expired && mode === 'fetch')) pending.push(y);
       }
       if (!pending.length) { finish(); return; }
       // Offline: evaluate with the stored years only, when the user asks.
       if (partial === key) {
-        pending.forEach(y => missing.push({ year: y, message: 'no disponible sin conexión con NASA (no se rellena)' }));
+        pending.filter(y => !fields.has(y)).forEach(y => missing.push({ year: y, message: 'no disponible sin conexión con NASA (no se rellena)' }));
         finish(true);
         return;
       }
@@ -143,6 +145,8 @@ export default function useChangeEvaluation({ indicatorId, scenario, year, strid
           } catch (error) {
             if (signal.aborted || error.name === 'AbortError') return;
             if (isConnectivityError(error)) { stop = error; return; }
+            fields.delete(y);
+            meta.delete(y);
             missing.push({ year: y, message: error.message });
           }
           done += 1;
@@ -193,6 +197,12 @@ export default function useChangeEvaluation({ indicatorId, scenario, year, strid
     evaluateAvailable: () => setPartial(key)
   };
 }
+
+// Whether the user agreed, in this session, to download the years of the evaluation.
+const DOWNLOAD_CONSENT = 'geoclimate:evaluation-download';
+export const hasDownloadConsent = () => { try { return sessionStorage.getItem(DOWNLOAD_CONSENT) === '1'; } catch { return false; } };
+export const giveDownloadConsent = () => { try { sessionStorage.setItem(DOWNLOAD_CONSENT, '1'); } catch { /* storage unavailable */ } };
+export const forgetDownloadConsent = () => { try { sessionStorage.removeItem(DOWNLOAD_CONSENT); } catch { /* storage unavailable */ } };
 
 /** Forget evaluated results kept for the session (after clearing the cache). */
 export function clearEvaluationResults() {

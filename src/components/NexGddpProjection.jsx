@@ -3,6 +3,7 @@ import { getNexGddpProjection } from '../services/nexGddp.js';
 import ModuleHeader from './ui/ModuleHeader.jsx';
 import SourceStrip from './ui/SourceStrip.jsx';
 import StatusMessage from './ui/StatusMessage.jsx';
+import { resetThreddsBreaker } from '../services/threddsRequest.js';
 import Stat from './ui/Stat.jsx';
 import TimeSeriesChart from './charts/TimeSeriesChart.jsx';
 import { formatNumber } from './charts/scale.js';
@@ -75,7 +76,7 @@ function PeriodTimeline({ value, onChange, disabled }) {
 }
 
 export default function NexGddpProjection({ location }) {
-  const { t } = useI18n();
+  const { t, intl } = useI18n();
   const [periodId, setPeriodId] = useState('2091-2100');
   const [scenario, setScenario] = useState('ssp245');
   const [compare, setCompare] = useState(false);
@@ -174,7 +175,10 @@ export default function NexGddpProjection({ location }) {
   );
   const errorEntries = [[primaryKey, primary], [secondaryKey, secondary]].filter(([, entry]) => entry?.error);
 
+  const expiredEntries = [[primaryKey, primary], [secondaryKey, secondary]].filter(([, entry]) => entry?.data?.copyFrom);
+
   function retry(key) {
+    resetThreddsBreaker(); // test the connection again at once
     setCache(current => { const next = { ...current }; delete next[key]; return next; });
   }
 
@@ -231,6 +235,12 @@ export default function NexGddpProjection({ location }) {
       {errorEntries.map(([key, entry]) => (
         <StatusMessage key={key} kind="error" action={<button type="button" className="text-button" onClick={() => retry(key)}>{t('Reintentar')}</button>}>{explainError(entry.error)}</StatusMessage>
       ))}
+
+      {expiredEntries.length > 0 && (
+        <StatusMessage kind="warning" action={<button type="button" className="text-button" onClick={() => expiredEntries.forEach(([key]) => retry(key))}>{t('Reintentar')}</button>}>
+          {t('NASA no respondió: copia guardada el {date}.', { date: new Date(Math.min(...expiredEntries.map(([, entry]) => entry.data.copyFrom))).toLocaleDateString(intl) })}
+        </StatusMessage>
+      )}
 
       {resultA && (
         <>

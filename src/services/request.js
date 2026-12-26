@@ -16,6 +16,7 @@
 //    caller's cancellation also failed the others);
 //  - counters for diagnostics and tests (requests, shared, retries, failures).
 // No keys are used or needed.
+import { createSharedLoads } from './sharedLoads.js';
 
 export class SourceError extends Error {
   constructor(kind, message, { status = null, url = null, payload = null } = {}) {
@@ -179,7 +180,7 @@ async function run(url, signal, { priority, weight, timeoutMs: ownTimeoutMs, ret
 }
 
 // Shared requests: one fetch per URL, cancelled when all its callers cancelled.
-const inflight = new Map(); // url -> { promise, controller, subscribers }
+const share = createSharedLoads();
 
 /**
  * GET a JSON document. Options: `signal`, `priority` ('high' | 'low'),
@@ -188,32 +189,11 @@ const inflight = new Map(); // url -> { promise, controller, subscribers }
  * `error.payload`. Identical concurrent requests share one fetch.
  */
 export function getJson(url, { signal, priority = 'high', weight = 'light', timeoutMs, retries, errorBody = false } = {}) {
-  if (signal?.aborted) return Promise.reject(abortError());
-  let shared = inflight.get(url);
-  if (shared) count(hostOf(url), 'shared');
-  else {
-    const controller = new AbortController();
-    shared = { controller, subscribers: 0, promise: null };
-    shared.promise = run(url, controller.signal, { priority, weight, timeoutMs, retries, errorBody }).finally(() => { if (inflight.get(url) === shared) inflight.delete(url); });
-    shared.promise.catch(() => {}); // handled by each subscriber
-    inflight.set(url, shared);
-  }
-  shared.subscribers += 1;
-  let settled = false;
-  return new Promise((resolve, reject) => {
-    const onAbort = () => {
-      if (settled) return;
-      settled = true;
-      shared.subscribers -= 1;
-      if (shared.subscribers <= 0) { shared.controller.abort(); if (inflight.get(url) === shared) inflight.delete(url); }
-      reject(abortError());
-    };
-    signal?.addEventListener('abort', onAbort, { once: true });
-    shared.promise.then(
-      value => { if (settled) return; settled = true; shared.subscribers -= 1; signal?.removeEventListener('abort', onAbort); resolve(value); },
-      error => { if (settled) return; settled = true; shared.subscribers -= 1; signal?.removeEventListener('abort', onAbort); reject(error); }
-    );
-  });
+  return share(
+    url,
+    sharedSignal => run(url, sharedSignal, { priority, weight, timeoutMs, retries, errorBody }),
+    { signal, onJoin: () => count(hostOf(url), 'shared') }
+  );
 }
 
 /**

@@ -7,6 +7,7 @@ import { cached, readCache, writeCache, TTL } from '../src/biodiversity/store.js
 import { absoluteBaseline, retryAbsolute } from '../src/ecosim/prepare.js';
 import { reverseGeocode } from '../src/services/reverseGeocoding.js';
 import { getNexGddpProjection } from '../src/services/nexGddp.js';
+import { clearPointSeries } from '../src/services/pointSeriesCache.js';
 import * as downloadJob from '../src/services/downloadJob.js';
 import { mockFetch, textResponse } from './helpers.js';
 
@@ -157,6 +158,7 @@ test('Referencia climática: solo descarga la temperatura; la serie del punto si
     assert.ok(Math.abs(baseline.highestDailyMax - 26.85) < 1e-9);
     assert.equal(baseline.years, 10);
 
+    await clearPointSeries(); // otherwise its temperature would be reused
     m.calls.length = 0;
     const series = await getNexGddpProjection({ latitude: 6, longitude: -71, scenario: 'ssp245', startYear: 2005, endYear: 2006, signal });
     assert.deepEqual([count('tasmax'), count('pr')], [2, 2]);

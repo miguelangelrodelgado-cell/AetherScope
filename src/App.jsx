@@ -24,6 +24,7 @@ import LanguageSwitch from './components/LanguageSwitch.jsx';
 import QualitySwitch from './components/QualitySwitch.jsx';
 import { detectQuality, lowerLevel, readQualityPreference, storeQualityPreference } from './services/graphicsQuality.js';
 import ProjectionToggle from './components/map/ProjectionToggle.jsx';
+import { cleanUpSavedData } from './services/savedData.js';
 
 // Zooming the globe below this camera altitude opens the regional map (v0.8.0).
 const MAP_ALTITUDE_THRESHOLD = 0.48;
@@ -97,6 +98,12 @@ export default function App() {
     if (effectiveProjection === '2d' || PAGE_SECTIONS.has(section)) globeApi.current?.pause?.();
     else globeApi.current?.resume?.();
   }, [effectiveProjection, section]);
+
+  // Once per visit, when the first load is over: delete saved copies that are too old to be used.
+  useEffect(() => {
+    const timer = setTimeout(cleanUpSavedData, 10000);
+    return () => clearTimeout(timer);
+  }, []);
 
   const focusGlobe = useCallback(place => {
     stageApi.current.focus(place.latitude, place.longitude);

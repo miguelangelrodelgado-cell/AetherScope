@@ -1,5 +1,4 @@
 import { createBrowserStore, DAY } from './browserStore.js';
-import { clearPointSeries, countPointSeries } from './pointSeriesCache.js';
 
 // Copies of the NASA POWER and Open-Meteo answers in this browser. The
 // requests do not change; a copy is what the service returned, with its date.
@@ -7,8 +6,8 @@ import { clearPointSeries, countPointSeries } from './pointSeriesCache.js';
 //    taken while the last three months of the period could still be corrected;
 //  - current weather: 15 minutes, in memory only;
 //  - when the service fails, the expired copy is returned marked `stale`.
-// The keys hold the coordinates consulted (4 decimals): clearClimateData()
-// deletes them, together with the NASA projections of a point.
+// The keys hold the coordinates consulted (4 decimals): clearClimateSeries()
+// deletes them.
 
 const FINAL_AFTER = 92 * DAY;
 const FINAL_TTL = 30 * DAY;
@@ -18,14 +17,13 @@ const CURRENT_LIMIT = 50;
 
 const store = createBrowserStore({ dbName: 'aetherscope-climate', memoryLimit: 100 });
 const current = new Map();
-let pruned = false;
 
 const placeKey = (latitude, longitude) => `${Number(latitude).toFixed(4)}|${Number(longitude).toFixed(4)}`;
 const throwIfCancelled = signal => { if (signal?.aborted) throw new DOMException('Solicitud cancelada', 'AbortError'); };
 
 /**
  * Series of `source` for a place and period (`start`, `end`: YYYY-MM-DD), from
- * this browser or from `load()`. Adds `copy`: { storedAt, fromBrowser, stale }.
+ * this browser or from `load(signal)`. Adds `copy`: { storedAt, fromBrowser, stale }.
  */
 export async function savedSeries({ source, latitude, longitude, start, end, signal }, load) {
   throwIfCancelled(signal);
@@ -34,8 +32,7 @@ export async function savedSeries({ source, latitude, longitude, start, end, sig
   // What matters is whether the data were final when they were downloaded.
   const takenAt = previous?.storedAt ?? Date.now();
   const ttl = takenAt - Date.parse(end) >= FINAL_AFTER ? FINAL_TTL : PROVISIONAL_TTL;
-  const { value, storedAt, cached, stale } = await store.cached(key, ttl, load);
-  if (!pruned) { pruned = true; store.pruneExpired(); }
+  const { value, storedAt, cached, stale } = await store.cached(key, ttl, load, { signal });
   return { ...value, copy: { storedAt, fromBrowser: cached, stale } };
 }
 
@@ -52,14 +49,11 @@ export async function recentConditions({ latitude, longitude, signal }, load) {
   return value;
 }
 
-/** Number of climate series of places kept in this browser. */
-export async function countClimateData() {
-  const [series, points] = await Promise.all([store.countEntries(), countPointSeries()]);
-  return series + points;
-}
+export const countClimateSeries = store.countEntries;
+export const pruneClimateSeries = store.pruneExpired;
 
 /** Forget the climate series of every place consulted, and their coordinates. */
-export async function clearClimateData() {
+export async function clearClimateSeries() {
   current.clear();
-  await Promise.all([store.clear(), clearPointSeries()]);
+  await store.clear();
 }

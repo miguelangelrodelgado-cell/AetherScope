@@ -1,5 +1,5 @@
 import { threddsFetch, isConnectivityError, ThreddsRequestError } from './threddsRequest.js';
-import { readPointSeries, writePointSeries } from './pointSeriesCache.js';
+import { savedPointSeries } from './pointSeriesCache.js';
 
 export const THREDDS_ROOT = 'https://ds.nccs.nasa.gov/thredds';
 export const DATASET_ROOT = 'AMES/NEX/GDDP-CMIP6';
@@ -458,7 +458,9 @@ async function runWithConcurrency(items, limit, worker, signal, onProgress) {
 /**
  * Annual summaries of one point for up to 10 years. With
  * `withPrecipitation: false` only tasmax is requested (half the files) and
- * the precipitation fields are null.
+ * the precipitation fields are null. When NASA does not answer, expired
+ * copies of this browser are used and `copyFrom` holds the date of the oldest
+ * (null otherwise); with `allowExpired: false` they are not used.
  */
 export async function getNexGddpProjection({
   latitude,
@@ -468,7 +470,8 @@ export async function getNexGddpProjection({
   endYear,
   signal,
   onProgress,
-  withPrecipitation = true
+  withPrecipitation = true,
+  allowExpired = true
 }) {
   const lat = Number(latitude);
   const lng = Number(longitude);
@@ -504,22 +507,22 @@ export async function getNexGddpProjection({
     jobs,
     MAX_CONCURRENT_REQUESTS,
     async job => {
-      // 0.24: an answer already stored in this browser is reused (same query
+      // An answer already stored in this browser is reused (same query
       // otherwise; see pointSeriesCache.js).
-      const cacheArgs = { latitude: lat, longitude: lng, variable: job.variable, experiment: job.scenario, year: job.year };
-      const stored = await readPointSeries(cacheArgs);
-      if (stored) return { ...job, rows: stored.rows, realization: stored.realization, datasetPath: stored.datasetPath, fromBrowser: true };
-      const rows = await fetchVariable({
-        latitude: lat,
-        longitude: lng,
-        variable: job.variable,
-        scenario: job.scenario,
-        year: job.year,
-        signal,
-        catalogCache
-      });
-      writePointSeries(cacheArgs, rows);
-      return { ...job, rows: rows.rows, realization: rows.realization, datasetPath: rows.datasetPath };
+      const { value, cached, stale, storedAt } = await savedPointSeries(
+        { latitude: lat, longitude: lng, variable: job.variable, experiment: job.scenario, year: job.year },
+        sharedSignal => fetchVariable({
+          latitude: lat,
+          longitude: lng,
+          variable: job.variable,
+          scenario: job.scenario,
+          year: job.year,
+          signal: sharedSignal,
+          catalogCache
+        }),
+        { signal, allowExpired }
+      );
+      return { ...job, ...value, fromBrowser: cached, copyFrom: stale ? storedAt : null };
     },
     signal,
     onProgress
@@ -580,6 +583,8 @@ export async function getNexGddpProjection({
     revisions[result.scenario] = [...new Set([...(revisions[result.scenario] || []), revision])];
   });
 
+  const copyDates = results.map(result => result?.copyFrom).filter(Boolean);
+
   return {
     model: MODEL,
     realization: results.find(result => result && !result.error)?.realization || REALIZATION,
@@ -591,6 +596,7 @@ export async function getNexGddpProjection({
     endYear: lastYear,
     requestedYears: years.length,
     filesFromBrowser: results.filter(result => result && !result.error && result.fromBrowser).length,
+    copyFrom: copyDates.length ? Math.min(...copyDates) : null,
     availableYears: annualRows.length,
     failures,
     latitude: lat,

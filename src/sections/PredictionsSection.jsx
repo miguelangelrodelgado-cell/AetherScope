@@ -9,7 +9,7 @@ import { GLOBAL_STRIDES, HOT_DAY_THRESHOLD_C } from '../services/nexGddpGlobal.j
 import { formatNumber } from '../components/charts/scale.js';
 import { prefersReducedMotion } from '../components/GlobeView.jsx';
 import HelpButton from '../components/help/HelpButton.jsx';
-import useChangeEvaluation, { clearEvaluationResults, summarizeOrigins } from '../hooks/useChangeEvaluation.js';
+import useChangeEvaluation, { clearEvaluationResults, forgetDownloadConsent, giveDownloadConsent, hasDownloadConsent, summarizeOrigins } from '../hooks/useChangeEvaluation.js';
 import { DATA_REQUIREMENTS, EVALUATION_INDICATORS, REFERENCE_PERIOD, decadeFor, rankBySignal } from '../science/changeEvaluation.js';
 import { classMarkerElement } from '../components/evaluation/classSymbols.js';
 import EvaluationLegend, { ClassSymbol } from '../components/evaluation/EvaluationLegend.jsx';
@@ -27,9 +27,6 @@ import useThermalReference from '../hooks/useThermalReference.js';
 import { THERMAL_STYLE } from '../components/predictions/thermalStyle.js';
 import { THERMAL_SCALES, anomalyScale, buildThermalCells, referenceMeanByCell } from '../science/thermalField.js';
 
-const FETCH_KEY = 'geoclimate:evaluation-download';
-const readFlag = () => { try { return sessionStorage.getItem(FETCH_KEY) === '1'; } catch { return false; } };
-const writeFlag = value => { try { if (value) sessionStorage.setItem(FETCH_KEY, '1'); else sessionStorage.removeItem(FETCH_KEY); } catch { /* storage unavailable */ } };
 const signedNumber = (value, digits) => `${value > 0 ? '+' : value < 0 ? '−' : ''}${formatNumber(Math.abs(value), digits)}`;
 
 const MAX_MARKERS = 40;
@@ -55,7 +52,7 @@ function alertElement({ level, label, onSelect, blink, lat, lon }) {
 }
 
 export default function PredictionsSection({ location, selection, onLocate, onSubmitCoordinates, onSelectLocation, onLayers, globeApi }) {
-  const { t, tx, tm, locale } = useI18n();
+  const { t, tx, tm, locale, intl } = useI18n();
   const { CATEGORY_TEXT } = evaluationText(locale);
   // Exploratory levels written in the active language (thresholds unchanged).
   const levelsText = id => INDICATORS[id].levels.map((level, index, all) => {
@@ -74,7 +71,7 @@ export default function PredictionsSection({ location, selection, onLocate, onSu
   const [mode, setMode] = useSessionState('predictions:mode', 'change');
   const [evalId, setEvalId] = useSessionState('predictions:evaluation', 'tx');
   const [selectedKey, setSelectedKey] = useState(null);
-  const [fetchAllowed, setFetchAllowed] = useState(readFlag);
+  const [fetchAllowed, setFetchAllowed] = useState(hasDownloadConsent);
   const [computeOther, setComputeOther] = useSessionState('predictions:compute-other', false);
   // Thermal layer: 'off' | 'on' (thermal only) | 'both' (thermal under the risk markers)
   const [thermalLayer, setThermalLayer] = useSessionState('predictions:thermal', 'off');
@@ -289,14 +286,14 @@ export default function PredictionsSection({ location, selection, onLocate, onSu
   }
 
   function startDownload() {
-    writeFlag(true);
+    giveDownloadConsent();
     setFetchAllowed(true);
   }
 
   async function clearCache() {
     await clearAnnualFieldCache();
     clearEvaluationResults();
-    writeFlag(false);
+    forgetDownloadConsent();
     setFetchAllowed(false);
     setComputeOther(false);
     setSelectedKey(null);
@@ -515,6 +512,11 @@ export default function PredictionsSection({ location, selection, onLocate, onSu
           </StatusMessage>
         )}
 
+        {data?.stale && (
+          <StatusMessage kind="warning" action={<button type="button" className="text-button" onClick={projection.retry}>{t('Reintentar')}</button>}>
+            {t('NASA no respondió: copia guardada el {date}.', { date: new Date(data.storedAt).toLocaleDateString(intl) })}
+          </StatusMessage>
+        )}
         {data && (
           <section className="legend" aria-label={t('Leyenda')}>
             <div className="legend-ramp" style={{ '--ramp': `linear-gradient(90deg, ${[0, 0.25, 0.5, 0.75, 1].map(t => colorFor(indicatorId, indicator.scale.min + t * (indicator.scale.max - indicator.scale.min), 1)).join(',')})` }} />

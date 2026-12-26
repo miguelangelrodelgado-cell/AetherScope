@@ -8,7 +8,8 @@ export function textResponse(body, status = 200) {
 }
 import { configureThredds, resetThreddsBreaker } from '../src/services/threddsRequest.js';
 import { configureHttp } from '../src/services/request.js';
-import { clearClimateData } from '../src/services/climateCopies.js';
+import { clearClimateSeries } from '../src/services/climateCopies.js';
+import { clearPointSeries } from '../src/services/pointSeriesCache.js';
 
 // Fast retries and a short breaker in tests; every mock starts with a clean breaker.
 configureThredds({ retryDelaysMs: [5, 10], cooldownMs: 200 });
@@ -16,7 +17,7 @@ configureHttp({ retryDelaysMs: [5, 10, 20], jitter: 0 });
 
 export function mockFetch(handler) {
   resetThreddsBreaker();
-  clearClimateData(); // copies from one test must not answer another
+  clearClimateSeries(); clearPointSeries(); // copies from one test must not answer another
   const calls = [];
   const original = globalThis.fetch;
   globalThis.fetch = async (url, options = {}) => {

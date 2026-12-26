@@ -29,11 +29,13 @@ export default function useThermalReference({ stride, enabled, allowFetch }) {
       for (const year of years) {
         const field = await getAnnualField({ variable: 'tasmax', year, scenario: 'ssp245', stride, cacheOnly: true });
         if (signal.aborted) return;
-        if (field) fields.set(year, field.cells); else pending.push(year);
+        if (field) fields.set(year, field.cells);
+        // Expired years are renewed only if the user allowed downloads.
+        if (!field || (field.expired && allowFetch)) pending.push(year);
       }
       if (!pending.length) { setState({ status: 'ready', fields, total: years.length, done: years.length }); return; }
       if (!allowFetch) { setState({ status: 'needs-download', pending: pending.length, total: years.length, done: fields.size }); return; }
-      let done = fields.size;
+      let done = years.length - pending.length;
       let stop = null;
       const queue = [...pending];
       setState({ status: 'loading', done, total: years.length });
@@ -46,6 +48,7 @@ export default function useThermalReference({ stride, enabled, allowFetch }) {
           } catch (error) {
             if (signal.aborted || error.name === 'AbortError') return;
             if (isConnectivityError(error)) { stop = error; return; }
+            fields.delete(year);
           }
           done += 1;
           if (!signal.aborted) setState({ status: 'loading', done, total: years.length });

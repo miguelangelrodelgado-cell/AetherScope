@@ -3,6 +3,8 @@ import { experimentForYear, HISTORICAL_END_YEAR } from './nexGddp.js';
 import { getStaticYear, datasetEntry } from './nexDatasets.js';
 import { annualFieldProblem, assertAnnualField } from './annualFieldValidation.js';
 import { ThreddsRequestError } from './threddsRequest.js';
+import { createBrowserStore, DAY, isUnavailable } from './browserStore.js';
+import { createSharedLoads } from './sharedLoads.js';
 
 // Shared cache of the ANNUAL SUMMARIES that the global NEX-GDDP-CMIP6 view
 // computes from NASA files (one record per variable, experiment, year and
@@ -26,65 +28,30 @@ import { ThreddsRequestError } from './threddsRequest.js';
 //         annual summary, cached by the CDN for every visitor;
 //      b. directly from this browser, as before, when the server route is
 //         not available (static hosting, `vite preview`) or fails.
+// A year downloaded from NASA is asked for again after 180 days. If NASA does
+// not answer, the stored year is used, marked `stale`; `cacheOnly` returns it
+// marked `expired`, without asking. Years of a precomputed dataset are renewed
+// by dataset version instead.
 // Every record is validated (annualFieldValidation.js) before it is used or
 // stored: incomplete or corrupt years are discarded and requested again.
 // Every result carries `origin` (where the values were computed: 'static'
 // dataset or live 'thredds', with its date) and `loadedFrom` (where this
 // session got it: 'memory' of an earlier step, 'browser', 'static', 'thredds').
 
-const DB_NAME = 'geoclimate';
-const STORE = 'nex-annual-fields';
 const SCHEMA = 'v1';
-const memory = new Map();
-const inflight = new Map();
-let dbPromise = null;
+export const ANNUAL_FIELD_TTL = 180 * DAY;
+const memory = new Map(); // records of this session, with `loadedFrom` and `storedAt`
+const share = createSharedLoads();
+const store = createBrowserStore({
+  dbName: 'geoclimate',
+  storeName: 'nex-annual-fields',
+  memoryLimit: 0, // `memory` above
+  // Rows stored before the common store: the record itself with an ISO date.
+  upgrade: record => ({ value: record, storedAt: Date.parse(record.storedAt), ttl: ANNUAL_FIELD_TTL })
+});
 
 export const annualFieldKey = ({ variable, year, scenario, stride }) =>
   `${SCHEMA}|${variable}|${experimentForYear(year, scenario)}|${year}|${stride}`;
-
-function openDb() {
-  if (dbPromise) return dbPromise;
-  dbPromise = new Promise(resolve => {
-    try {
-      const idb = globalThis.indexedDB;
-      if (!idb) { resolve(null); return; }
-      const request = idb.open(DB_NAME, 1);
-      request.onupgradeneeded = () => { request.result.createObjectStore(STORE); };
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => resolve(null);
-      request.onblocked = () => resolve(null);
-    } catch {
-      resolve(null);
-    }
-  });
-  return dbPromise;
-}
-
-async function dbGet(key) {
-  const db = await openDb();
-  if (!db) return null;
-  return new Promise(resolve => {
-    try {
-      const request = db.transaction(STORE, 'readonly').objectStore(STORE).get(key);
-      request.onsuccess = () => resolve(request.result ?? null);
-      request.onerror = () => resolve(null);
-    } catch {
-      resolve(null);
-    }
-  });
-}
-
-async function dbPut(key, value) {
-  const db = await openDb();
-  if (!db) return;
-  try { db.transaction(STORE, 'readwrite').objectStore(STORE).put(value, key); } catch { /* storage full or unavailable: memory still works */ }
-}
-
-async function dbDelete(key) {
-  const db = await openDb();
-  if (!db) return;
-  try { db.transaction(STORE, 'readwrite').objectStore(STORE).delete(key); } catch { /* unavailable: nothing to delete */ }
-}
 
 // ---- Server route (/api/nex-annual) ----------------------------------------
 // 'unknown' until the first answer; 'unavailable' when the site has no such
@@ -146,22 +113,30 @@ async function fetchFromNasa({ variable, year, scenario, stride, signal, catalog
   return { ...result, origin: { kind: 'thredds', via: 'browser', fetchedAt: new Date().toISOString() } };
 }
 
-function remember(key, result, loadedFrom) {
-  const record = { ...result, loadedFrom };
+function remember(key, result, loadedFrom, storedAt) {
+  const record = { ...result, loadedFrom, storedAt };
   memory.set(key, record);
   return record;
 }
 
-/** Value from memory or this browser's storage, without any network. */
+function save(key, result, loadedFrom) {
+  const now = Date.now();
+  store.writeCache(key, result, now, ANNUAL_FIELD_TTL); // storage full or unavailable: memory still works
+  return remember(key, result, loadedFrom, now);
+}
+
+/** Value from memory or this browser's storage (even if expired), without any network. */
 export async function peekAnnualField(args) {
   const key = annualFieldKey(args);
   if (memory.has(key)) return memory.get(key);
-  const stored = await dbGet(key);
-  if (!stored) return null;
+  const entry = await store.readStale(key, ANNUAL_FIELD_TTL);
+  if (!entry) return null;
   // A damaged or truncated copy in this browser is deleted and downloaded again.
-  if (annualFieldProblem(stored, { variable: args.variable, year: args.year, stride: args.stride })) { dbDelete(key); return null; }
-  return remember(key, stored, 'browser');
+  if (annualFieldProblem(entry.value, { variable: args.variable, year: args.year, stride: args.stride })) { store.deleteCache(key); return null; }
+  return remember(key, entry.value, 'browser', entry.storedAt);
 }
+
+const isExpired = record => record.origin?.kind !== 'static' && Date.now() - record.storedAt >= ANNUAL_FIELD_TTL;
 
 // A stored copy of a precomputed dataset is replaced when the published
 // dataset version (or NASA file revision) changed.
@@ -178,51 +153,35 @@ async function isOutdated(record, args) {
  */
 export async function getAnnualField({ variable, year, scenario, stride, signal, catalogCache, cacheOnly = false, useStatic = true, onPhase }) {
   const key = annualFieldKey({ variable, year, scenario, stride });
-  const cached = await peekAnnualField({ variable, year, scenario, stride });
-  if (cached && !(useStatic && await isOutdated(cached, { variable, year, scenario, stride }))) return cached;
+  const stored = await peekAnnualField({ variable, year, scenario, stride });
+  const expired = Boolean(stored && isExpired(stored));
+  if (stored && !expired && !(useStatic && await isOutdated(stored, { variable, year, scenario, stride }))) return stored;
   if (useStatic) {
     const fromStatic = await getStaticYear({ variable, experiment: experimentForYear(year, scenario), year, stride });
-    if (fromStatic && !annualFieldProblem(fromStatic, { variable, year, stride })) {
-      dbPut(key, { ...fromStatic, storedAt: new Date().toISOString() });
-      return remember(key, fromStatic, 'static');
-    }
+    if (fromStatic && !annualFieldProblem(fromStatic, { variable, year, stride })) return save(key, fromStatic, 'static');
   }
-  if (cached) return cached; // outdated copy, but no newer dataset could be read
-  if (cacheOnly) return null;
-  if (inflight.has(key)) {
-    try {
-      return await inflight.get(key);
-    } catch (error) {
-      // The request was started by a caller that has since cancelled it;
-      // this caller still wants the year, so it asks again.
-      if (error.name === 'AbortError' && !signal?.aborted) return getAnnualField({ variable, year, scenario, stride, signal, catalogCache, onPhase });
-      throw error;
-    }
+  if (stored && !expired) return stored; // outdated copy, but no newer dataset could be read
+  if (cacheOnly) return stored && { ...stored, expired: true };
+  try {
+    return await share(
+      key,
+      async sharedSignal => save(key, await fetchFromNasa({ variable, year, scenario, stride, signal: sharedSignal, catalogCache, onPhase }), 'thredds'),
+      { signal }
+    );
+  } catch (error) {
+    // NASA did not answer, or answered with damaged data: the stored year is still good.
+    if (stored && (isUnavailable(error) || error.kind === 'invalid')) return { ...stored, stale: true };
+    throw error;
   }
-  const promise = fetchFromNasa({ variable, year, scenario, stride, signal, catalogCache, onPhase })
-    .then(record => {
-      dbPut(key, { ...record, storedAt: new Date().toISOString() });
-      return remember(key, record, 'thredds');
-    })
-    .finally(() => inflight.delete(key));
-  inflight.set(key, promise);
-  return promise;
 }
+
+export const countAnnualFields = store.countEntries;
+export const pruneAnnualFields = store.pruneExpired;
 
 /** Forget everything stored by this cache (memory and this browser). */
 export async function clearAnnualFieldCache() {
   memory.clear();
-  const db = await openDb();
-  if (!db) return;
-  await new Promise(resolve => {
-    try {
-      const request = db.transaction(STORE, 'readwrite').objectStore(STORE).clear();
-      request.onsuccess = () => resolve();
-      request.onerror = () => resolve();
-    } catch {
-      resolve();
-    }
-  });
+  await store.clear();
 }
 
 /** Approximate download size of one strided annual file (float32 values). */

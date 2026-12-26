@@ -70,7 +70,7 @@ Se muestran en Biodiversidad (tarjetas, fotos, revisión de plantas) y en el lab
 
 ### NASA
 
-- **Serie de un punto** (`src/services/pointSeriesCache.js`): cada respuesta NCSS (punto, variable, experimento, año) se guarda 90 días en IndexedDB `aetherscope-nex-points`. La consulta NCSS no cambia. Sin IndexedDB no se guarda nada.
+- **Serie de un punto** (`src/services/pointSeriesCache.js`): cada respuesta NCSS (punto, variable, experimento, año) se guarda 90 días en IndexedDB `aetherscope-nex-points`. La consulta NCSS no cambia. Sin IndexedDB solo se conserva durante la visita.
 - El resto, sin cambios: no se modificó ninguna consulta NCSS ni OPeNDAP.
 
 ### NASA POWER y Open-Meteo (`src/services/climateCopies.js`)
@@ -78,9 +78,25 @@ Se muestran en Biodiversidad (tarjetas, fotos, revisión de plantas) y en el lab
 - **Series** (clima mensual e historial diario): cada respuesta se guarda en IndexedDB `aetherscope-climate`. Dura 30 días, o 1 día si se descargó cuando los tres últimos meses del periodo aún podían corregirse.
 - **Tiempo actual**: se reutiliza 15 minutos, solo en memoria.
 - **Si la fuente falla** (red, tiempo, 429, 5xx) se muestra la copia caducada con su fecha y un aviso, hasta 30 días después de caducar. Un rechazo de la API no se oculta tras una copia.
-- **Borrado**: «Fuentes y método» › «Borrar datos climáticos» elimina estas series y las de los puntos de NEX-GDDP-CMIP6, con sus coordenadas.
-- El almacén (`src/services/browserStore.js`) es el mismo código que usa biodiversidad, con otra base de datos.
 - **Laboratorio**: un municipio que el buscador no encuentra ya no se recuerda; al continuar la preparación se busca de nuevo sin repetir las especies. Si NASA no responde, se usa la referencia guardada, con su fecha.
+
+### Reglas comunes de los datos guardados (`src/services/savedData.js`)
+
+Todos los almacenes usan `src/services/browserStore.js`, cada uno con su base de datos. Lo que guardaron versiones anteriores se sigue leyendo.
+
+| Datos | Base de datos | Se renueva | Se borra solo |
+|---|---|---|---|
+| Clima mensual e historial diario | `aetherscope-climate` | 30 días (1 día si es reciente) | 30 días después de caducar |
+| Proyecciones de NASA por punto | `aetherscope-nex-points` | 90 días | 90 días después |
+| Mapas anuales de NASA | `geoclimate` | 180 días | 180 días después |
+| Biodiversidad y laboratorio | `aetherscope-biodiversity` | 7–90 días | igual que su caducidad, mínimo 30 días |
+| Noticias | `localStorage` | 30 minutos | a los 30 días |
+
+- **Fuente sin respuesta**: se usa la copia caducada, con su fecha y «Reintentar». Un «no encontrado» no se oculta.
+- **Mapas anuales**: los años caducados solo se renuevan si el usuario ya permitió la descarga; si no, la evaluación usa los guardados. Los años de los conjuntos precalculados se renuevan por versión, no por fecha.
+- **Limpieza**: una vez por visita, 10 s después de abrir la aplicación.
+- **Descargas simultáneas** (`src/services/sharedLoads.js`): quien pide lo mismo comparte la descarga; se cancela solo cuando todos cancelan.
+- **Panel**: «Fuentes y método» muestra cuánto hay de cada tipo y permite borrarlo por separado.
 
 ## 3. Resultados
 

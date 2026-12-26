@@ -7,7 +7,7 @@ import { absoluteBaseline, peekPrepared, prepareRegion, regionPoint, retryAbsolu
 import { getNasaPowerMonthly } from '../src/services/nasaPower.js';
 import { getCurrentWeather } from '../src/services/weather.js';
 import { getHistoricalWeather } from '../src/services/historicalWeather.js';
-import { clearClimateData } from '../src/services/climateCopies.js';
+import { clearClimateSeries } from '../src/services/climateCopies.js';
 import { makeRegion } from '../src/coverage/coverage.js';
 import { mockFetch, jsonResponse } from './helpers.js';
 
@@ -122,7 +122,7 @@ test('deleting the climate data forgets every copy and leaves biodiversity alone
     await writeCache('test:keep', 1);
     await all(); await all();
     assert.equal(m.calls.length, 3);
-    await clearClimateData();
+    await clearClimateSeries();
     await all();
     assert.equal(m.calls.length, 6);
     assert.equal((await readCache('test:keep', DAY)).value, 1);

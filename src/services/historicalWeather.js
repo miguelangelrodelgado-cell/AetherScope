@@ -36,7 +36,7 @@ export async function getHistoricalWeather(latitude, longitude, startDate, endDa
 
   return savedSeries(
     { source: 'archive', latitude: lat, longitude: lng, start: startDate, end: endDate, signal },
-    () => downloadHistory({ lat, lng, startDate, endDate, signal })
+    sharedSignal => downloadHistory({ lat, lng, startDate, endDate, signal: sharedSignal })
   );
 }
 

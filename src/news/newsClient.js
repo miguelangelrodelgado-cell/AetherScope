@@ -4,6 +4,7 @@
 
 const STORAGE_KEY = 'geoclimate:news:v1';
 export const NEWS_TTL_MS = 30 * 60 * 1000;     // older copies are refreshed in the background
+export const NEWS_KEEP_MS = 30 * 24 * 3600 * 1000; // older than this it is no longer news: deleted
 const REFRESH_BUCKET_MS = 10 * 60 * 1000;       // «Actualizar»: at most one fresh read per 10 min
 
 function storageOf(storage) {
@@ -24,6 +25,22 @@ export function readNewsCache(storage) {
 
 export function writeNewsCache(data, { storage, now = Date.now() } = {}) {
   try { storageOf(storage)?.setItem(STORAGE_KEY, JSON.stringify({ savedAt: now, data })); } catch { /* full or private mode: not stored */ }
+}
+
+/** Number of news items stored in this browser. */
+export const countNews = storage => readNewsCache(storage)?.data.items.length ?? 0;
+
+/** Forget the stored news. */
+export function clearNews(storage) {
+  try { storageOf(storage)?.removeItem(STORAGE_KEY); } catch { /* storage unavailable */ }
+}
+
+/** Delete the stored news once they are too old. Returns how many copies were deleted (0 or 1). */
+export function pruneNews(now = Date.now(), storage) {
+  const cached = readNewsCache(storage);
+  if (!cached || now - cached.savedAt <= NEWS_KEEP_MS) return 0;
+  clearNews(storage);
+  return 1;
 }
 
 export const isStale = (cached, now = Date.now()) => !cached || now - cached.savedAt > NEWS_TTL_MS;

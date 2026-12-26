@@ -1,6 +1,6 @@
 import React from 'react';
 import { useI18n } from '../i18n/index.jsx';
-import SavedClimateData from './SavedClimateData.jsx';
+import SavedData from './SavedData.jsx';
 
 export const SOURCES = [
   {
@@ -118,7 +118,7 @@ export default function SourcesOverview() {
           terms: <a href="https://open-meteo.com/en/terms" target="_blank" rel="noreferrer">{t('términos de Open-Meteo')}</a>
         })}
       </p>
-      <SavedClimateData />
+      <SavedData />
     </section>
   );
 }

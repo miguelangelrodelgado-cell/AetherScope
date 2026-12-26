@@ -47,7 +47,7 @@ export async function getNasaPowerMonthly(latitude, longitude, startYear, endYea
 
   return savedSeries(
     { source: 'power', latitude: lat, longitude: lng, start: `${firstYear}-01-01`, end: `${lastYear}-12-31`, signal },
-    () => downloadMonthly({ lat, lng, firstYear, lastYear, signal })
+    sharedSignal => downloadMonthly({ lat, lng, firstYear, lastYear, signal: sharedSignal })
   );
 }
 

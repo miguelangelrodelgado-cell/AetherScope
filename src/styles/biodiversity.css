@@ -198,6 +198,11 @@
 .eco-storage { display: grid; gap: 8px; }
 .eco-storage summary { color: var(--green); }
 .eco-storage p { margin-top: 6px; }
+.saved-data { display: grid; margin: 6px 0; padding: 0; list-style: none; }
+.saved-data li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 6px 14px; padding: 10px 0; border-top: 1px solid var(--line); }
+.saved-data b { display: block; font-weight: 500; }
+.saved-data small { color: var(--text-3); }
+@media (max-width: 520px) { .saved-data li { grid-template-columns: minmax(0, 1fr) auto; } .saved-data li > span:first-child { grid-column: 1 / -1; } }
 .eco-storage-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .eco-card.has-error .eco-skeleton { animation: none; }
 .eco-description { max-width: 72ch; color: var(--text-2); font-size: var(--fs-md); line-height: 1.6; }
