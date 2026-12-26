@@ -4,6 +4,7 @@ import { getHistoricalWeather } from '../services/historicalWeather.js';
 import ModuleHeader from './ui/ModuleHeader.jsx';
 import SourceStrip from './ui/SourceStrip.jsx';
 import StatusMessage from './ui/StatusMessage.jsx';
+import SavedCopyNote from './SavedCopyNote.jsx';
 import Stat from './ui/Stat.jsx';
 import TimeSeriesChart from './charts/TimeSeriesChart.jsx';
 import { formatNumber } from './charts/scale.js';
@@ -142,6 +143,7 @@ export default function ClimateHistory({ location }) {
 
       {data && (
         <>
+          <SavedCopyNote copy={data.copy} source="Open-Meteo" onRetry={() => setRequestVersion(v => v + 1)} />
           <dl className="stats">
             <Stat label={t('Temperatura media del periodo')} value={formatNumber(average)} unit={tempUnit} note={t('Promedio de {n} medias diarias', { n: rows.length })} />
             <Stat label={t('Máxima diaria más alta')} value={formatNumber(maxTemperature)} unit={tempUnit} tone="warm" />

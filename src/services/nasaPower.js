@@ -1,4 +1,5 @@
 import { getServiceJson } from './request.js';
+import { savedSeries } from './climateCopies.js';
 
 const NASA_POWER_MONTHLY_URL = 'https://power.larc.nasa.gov/api/temporal/monthly/point';
 
@@ -26,6 +27,7 @@ function getUnit(payload, parameter, fallback) {
     || fallback;
 }
 
+/** Monthly series of a point. `copy` says whether it comes from this browser. */
 export async function getNasaPowerMonthly(latitude, longitude, startYear, endYear, signal) {
   const lat = Number(latitude);
   const lng = Number(longitude);
@@ -43,6 +45,13 @@ export async function getNasaPowerMonthly(latitude, longitude, startYear, endYea
     throw new Error(`Selecciona años entre 1981 y ${latestCompleteYear}, con el año inicial anterior o igual al final.`);
   }
 
+  return savedSeries(
+    { source: 'power', latitude: lat, longitude: lng, start: `${firstYear}-01-01`, end: `${lastYear}-12-31`, signal },
+    () => downloadMonthly({ lat, lng, firstYear, lastYear, signal })
+  );
+}
+
+async function downloadMonthly({ lat, lng, firstYear, lastYear, signal }) {
   const params = new URLSearchParams({
     parameters: PARAMETERS.join(','),
     community: 'AG',

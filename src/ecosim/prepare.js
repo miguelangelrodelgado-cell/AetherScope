@@ -46,23 +46,32 @@ export async function regionPoint(region, { signal } = {}) {
   if (region.kind === 'radius') return { ...region.center, basis: 'centre' };
   if (region.center) return { ...region.center, basis: 'given' };
   if (region.level !== 2) return null;
-  const { value } = await cached(`ecosim:point:${region.gadmGid}`, TTL.regions, async () => {
+  const key = `ecosim:point:${region.gadmGid}`;
+  const lookUp = () => cached(key, TTL.regions, async () => {
     const [name, parent] = region.name.match(/^(.*?)\s*\((.*)\)$/)?.slice(1) ?? [region.name, null];
     const results = await searchLocations(name, signal);
     const match = results.find(r => r.countryCode === region.country && (!parent || (r.admin1 ?? '').toLowerCase() === parent.toLowerCase()));
     return match ? { lat: match.latitude, lon: match.longitude, basis: 'municipal-seat', label: match.name } : null;
   });
+  let { value, cached: fromCache } = await lookUp();
+  // «Not found» is never kept: the place search may know it next time.
+  if (!value) {
+    await deleteCache(key);
+    if (fromCache) ({ value } = await lookUp()); // stored by a version up to 0.25.0-rc.1
+    if (!value) await deleteCache(key);
+  }
   return value;
 }
 
 /**
  * Absolute daily-maximum temperatures of the place from NEX-GDDP-CMIP6
  * (historical). A decade with missing years is returned but not kept, so the
- * next call asks NASA for the years that failed.
+ * next call asks NASA for the years that failed. When NASA does not answer and
+ * an expired copy is used, `copyFrom` is its date.
  */
 export async function absoluteBaseline(point, { signal } = {}) {
   const key = `ecosim:absolute:${point.lat.toFixed(3)},${point.lon.toFixed(3)}|${ABSOLUTE_PERIOD.start}-${ABSOLUTE_PERIOD.end}`;
-  const { value, cached: fromCache } = await cached(key, TTL.baseline, async () => {
+  const { value, cached: fromCache, stale, storedAt } = await cached(key, TTL.baseline, async () => {
     const result = await getNexGddpProjection({ latitude: point.lat, longitude: point.lon, scenario: 'ssp245', startYear: ABSOLUTE_PERIOD.start, endYear: ABSOLUTE_PERIOD.end, signal, withPrecipitation: false });
     return {
       meanDailyMax: result.summary.meanDailyMaximum,
@@ -77,9 +86,9 @@ export async function absoluteBaseline(point, { signal } = {}) {
   if (isPartialBaseline(value)) {
     await deleteCache(key);
     // Stored by a version up to 0.25.0-rc.1.
-    if (fromCache) return absoluteBaseline(point, { signal });
+    if (fromCache && !stale) return absoluteBaseline(point, { signal });
   }
-  return value;
+  return stale ? { ...value, copyFrom: storedAt } : value;
 }
 
 /** Whether an absolute baseline was computed without some years of its decade. */
@@ -155,10 +164,17 @@ export function withCurrentTraits(species, limits) {
  */
 const preparedKey = (region, maxSpecies) => `ecosim:prepared:${region.id}|${region.gadmGid ?? `${region.center?.lat},${region.center?.lon},${region.radiusKm}`}|${maxSpecies}`;
 
+/** A municipality prepared while the place search did not find it: it has no climate yet. */
+const lacksPlace = (region, stored) => region.level === 2 && !stored.point;
+
 /** Prepared data of a region already stored in this browser, without any request (or null). */
 export async function peekPrepared(region, { maxSpecies = DEFAULT_MAX_SPECIES } = {}) {
   const hit = await readCache(preparedKey(region, maxSpecies), TTL.occurrences);
-  return hit ? { ...hit.value, complete: true, preparedAt: hit.storedAt, fromCache: true } : null;
+  if (!hit) return null;
+  const stored = { ...hit.value, preparedAt: hit.storedAt, fromCache: true };
+  if (!lacksPlace(region, hit.value)) return { ...stored, complete: true };
+  const count = hit.value.species.length;
+  return { ...stored, complete: false, progress: { done: count, total: count } };
 }
 
 /**
@@ -195,6 +211,13 @@ async function evidenceFor(item, { grid, limits, signal }) {
   return { id: taxon.id, key: item.key, canonicalName: taxon.canonicalName, group: taxon.group, commonNames: names, recordsInRegion: item.count, includedFor: item.includedFor ?? null, evidence };
 }
 
+const placeSummary = baseline => ({
+  baseline: { ...baseline.climate, absolute: baseline.absolute, point: baseline.point },
+  point: baseline.point,
+  absoluteError: baseline.absoluteError,
+  gridMeta: baseline.gridMeta
+});
+
 function assemble(manifest, species) {
   const sorted = [...species].sort((a, b) => b.recordsInRegion - a.recordsInRegion);
   return { ...manifest.summary, species: sorted };
@@ -227,7 +250,7 @@ export async function peekPartial(region, { maxSpecies = DEFAULT_MAX_SPECIES } =
 export async function prepareRegion(region, { maxSpecies = DEFAULT_MAX_SPECIES, signal, onProgress, onPartial, job } = {}) {
   const key = preparedKey(region, maxSpecies);
   const done = await readCache(key, TTL.occurrences);
-  if (done) return { ...done.value, complete: true, preparedAt: done.storedAt, fromCache: true };
+  if (done && !lacksPlace(region, done.value)) return { ...done.value, complete: true, preparedAt: done.storedAt, fromCache: true };
 
   const [grid, limits] = await Promise.all([climateGrid(), thermalLimits()]);
   // 1. Manifest: chosen species and the region summary (baseline), stored once.
@@ -246,15 +269,16 @@ export async function prepareRegion(region, { maxSpecies = DEFAULT_MAX_SPECIES, 
       chosen: [...top, ...withTraits],
       summary: {
         regionId: region.id,
-        baseline: { ...baseline.climate, absolute: baseline.absolute, point: baseline.point },
-        point: baseline.point,
-        absoluteError: baseline.absoluteError,
-        gridMeta: baseline.gridMeta,
+        ...placeSummary(baseline),
         limitsMeta: limits.meta,
         speciesInRegion: list.species.length,
         truncated: list.truncated
       }
     };
+    await writeCache(jobKey(region, maxSpecies), manifest, Date.now(), TTL.occurrences);
+  } else if (lacksPlace(region, manifest.summary)) {
+    // Look the place up again; the chosen species stay as they are.
+    manifest = { ...manifest, summary: { ...manifest.summary, ...placeSummary(await regionBaseline(region, { signal })) } };
     await writeCache(jobKey(region, maxSpecies), manifest, Date.now(), TTL.occurrences);
   }
   const { chosen } = manifest;

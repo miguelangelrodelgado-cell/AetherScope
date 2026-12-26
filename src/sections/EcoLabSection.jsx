@@ -166,7 +166,8 @@ export default function EcoLabSection() {
                 <dd>{base.absolute
                   ? t('máxima diaria media {mean} °C · máxima más alta {max} °C ({period}, {years} años)', { mean: num.f(base.absolute.meanDailyMax), max: num.f(base.absolute.highestDailyMax), period: base.absolute.period, years: base.absolute.years })
                   : t('No disponible: {message}', { message: tm(data.value.absoluteError ?? '') })}
-                  {(!base.absolute || isPartialBaseline(base.absolute)) && <> <button type="button" className="text-button" disabled={data.retrying} onClick={retryNasa}>{t('Reintentar')}</button></>}</dd>
+                  {base.absolute?.copyFrom && <> · {t('NASA no respondió: copia guardada el {date}.', { date: new Date(base.absolute.copyFrom).toLocaleDateString(intl) })}</>}
+                  {(!base.absolute || base.absolute.copyFrom || isPartialBaseline(base.absolute)) && <> <button type="button" className="text-button" disabled={data.retrying} onClick={retryNasa}>{t('Reintentar')}</button></>}</dd>
               </dl>
             ) : <p className="eco-muted">{t('Sin clima de referencia para este punto.')}</p>}
             <p className="fine-print">{t('La rejilla (NASA POWER, MERRA-2, 2001–2025, ~55 km) se usa solo para comparar con las envolventes; sus máximas absolutas son varios grados más altas que las de estaciones en el Caribe colombiano, por eso los límites fisiológicos se comparan con NEX-GDDP-CMIP6, corregido de sesgo.')} {data.value.preparedAt && t('Preparado: {date}.', { date: new Date(data.value.preparedAt).toLocaleString(intl) })}</p>

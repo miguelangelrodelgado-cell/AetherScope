@@ -71,6 +71,11 @@ export async function writePointSeries(args, { rows, realization, datasetPath },
   await op('readwrite', store => store.put(entry, key));
 }
 
+/** Number of stored point series. */
+export async function countPointSeries() {
+  return (await op('readonly', store => store.count())) ?? 0;
+}
+
 /** Forget every stored point series. */
 export async function clearPointSeries() {
   memory.clear();

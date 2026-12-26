@@ -73,6 +73,15 @@ Se muestran en Biodiversidad (tarjetas, fotos, revisión de plantas) y en el lab
 - **Serie de un punto** (`src/services/pointSeriesCache.js`): cada respuesta NCSS (punto, variable, experimento, año) se guarda 90 días en IndexedDB `aetherscope-nex-points`. La consulta NCSS no cambia. Sin IndexedDB no se guarda nada.
 - El resto, sin cambios: no se modificó ninguna consulta NCSS ni OPeNDAP.
 
+### NASA POWER y Open-Meteo (`src/services/climateCopies.js`)
+
+- **Series** (clima mensual e historial diario): cada respuesta se guarda en IndexedDB `aetherscope-climate`. Dura 30 días, o 1 día si se descargó cuando los tres últimos meses del periodo aún podían corregirse.
+- **Tiempo actual**: se reutiliza 15 minutos, solo en memoria.
+- **Si la fuente falla** (red, tiempo, 429, 5xx) se muestra la copia caducada con su fecha y un aviso, hasta 30 días después de caducar. Un rechazo de la API no se oculta tras una copia.
+- **Borrado**: «Fuentes y método» › «Borrar datos climáticos» elimina estas series y las de los puntos de NEX-GDDP-CMIP6, con sus coordenadas.
+- El almacén (`src/services/browserStore.js`) es el mismo código que usa biodiversidad, con otra base de datos.
+- **Laboratorio**: un municipio que el buscador no encuentra ya no se recuerda; al continuar la preparación se busca de nuevo sin repetir las especies. Si NASA no responde, se usa la referencia guardada, con su fecha.
+
 ## 3. Resultados
 
 | Prueba | 0.23 | 0.24 |
