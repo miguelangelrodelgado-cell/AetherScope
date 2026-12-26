@@ -98,8 +98,12 @@ async function attempt(url, { signal, label, timeoutMs, headers }) {
   const relay = () => timeout?.abort();
   signal?.addEventListener('abort', relay, { once: true });
   let response;
+  let body;
   try {
     response = await fetch(url, { signal: timeout ? timeout.signal : signal, headers });
+    // fetch() resolves with the headers. The body is read here so that the time
+    // limit, the cancellation, the retries and the shared limit cover it too.
+    body = response.ok ? await response.arrayBuffer() : await response.text().catch(() => '');
   } catch (error) {
     if (signal?.aborted) throw new DOMException('Solicitud cancelada', 'AbortError');
     if (timeout?.signal.aborted) {
@@ -113,11 +117,8 @@ async function attempt(url, { signal, label, timeoutMs, headers }) {
     clearTimeout(timer);
     signal?.removeEventListener('abort', relay);
   }
-  if (response.ok) return response;
-  let bodySnippet = '';
-  try {
-    bodySnippet = (await response.text()).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 240);
-  } catch { /* body not readable */ }
+  if (response.ok) return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
+  const bodySnippet = body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 240);
   const status = response.status;
   const kind = status === 400 ? 'bad-request' : status === 404 ? 'not-found' : status === 413 ? 'too-large' : status >= 500 ? 'server' : 'http';
   throw new ThreddsRequestError(
@@ -131,7 +132,8 @@ const isTransient = error => ['network', 'timeout', 'server'].includes(error.kin
 
 /**
  * fetch() for THREDDS with diagnosis, limited retries, a shared concurrency
- * limit and a circuit breaker. `label` names the request in messages.
+ * limit and a circuit breaker. `label` names the request in messages. The
+ * response is returned once its body has been received completely.
  */
 export async function threddsFetch(url, { signal, label = 'NASA THREDDS', timeoutMs = 0, headers } = {}) {
   const service = serviceOf(url);

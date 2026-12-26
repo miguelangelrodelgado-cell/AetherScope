@@ -5,6 +5,20 @@ const NOMINATIM_URL = 'https://nominatim.openstreetmap.org/reverse';
 // (max. 1 request per second, no bulk use). Data © OpenStreetMap contributors.
 const cache = new Map();
 let lastRequest = 0;
+let turn = Promise.resolve();
+
+// Waits for the previous request's turn, then until 1.1 s after it was sent.
+// A cancelled request gives up its turn without delaying the next one.
+function nextTurn(signal) {
+  const mine = turn.then(async () => {
+    const wait = signal?.aborted ? 0 : Math.max(0, 1100 - (Date.now() - lastRequest));
+    if (wait) await new Promise(resolve => setTimeout(resolve, wait));
+    if (signal?.aborted) throw new DOMException('Solicitud cancelada', 'AbortError');
+    lastRequest = Date.now();
+  });
+  turn = mine.catch(() => {});
+  return mine;
+}
 
 export async function reverseGeocode(latitude, longitude, signal) {
   const lat = Number(latitude);
@@ -15,10 +29,7 @@ export async function reverseGeocode(latitude, longitude, signal) {
   const key = `${lat.toFixed(2)},${lon.toFixed(2)}`;
   if (cache.has(key)) return cache.get(key);
 
-  const wait = Math.max(0, 1100 - (Date.now() - lastRequest));
-  if (wait) await new Promise(resolve => setTimeout(resolve, wait));
-  if (signal?.aborted) throw new DOMException('Solicitud cancelada', 'AbortError');
-  lastRequest = Date.now();
+  await nextTurn(signal);
 
   const params = new URLSearchParams({ format: 'jsonv2', lat: String(lat), lon: String(lon), zoom: '5', 'accept-language': 'es' });
   const response = await fetch(`${NOMINATIM_URL}?${params}`, { signal, headers: { Accept: 'application/json' } });
