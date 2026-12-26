@@ -364,7 +364,7 @@ async function fetchVariable({
   const attempted = [];
 
   for (const datasetPath of uniquePaths) {
-    if (signal.aborted) throw new DOMException('Solicitud cancelada', 'AbortError');
+    if (signal?.aborted) throw new DOMException('Solicitud cancelada', 'AbortError');
 
     const url = buildNcssUrl({
       datasetPath,
@@ -434,7 +434,7 @@ async function runWithConcurrency(items, limit, worker, signal, onProgress) {
 
   async function runWorker() {
     while (true) {
-      if (signal.aborted) throw new DOMException('Solicitud cancelada', 'AbortError');
+      if (signal?.aborted) throw new DOMException('Solicitud cancelada', 'AbortError');
       const index = nextIndex;
       nextIndex += 1;
       if (index >= items.length) return;

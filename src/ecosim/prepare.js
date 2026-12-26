@@ -11,7 +11,7 @@
 //      documented thermal limits (GlobTherm) and their climate envelopes
 //      (GBIF record coordinates on the grid).
 import { loadGrid, climateAt, computeEnvelope, gridBounds } from './envelope.js';
-import { cached, readCache, writeCache, TTL } from '../biodiversity/store.js';
+import { cached, deleteCache, readCache, writeCache, TTL } from '../biodiversity/store.js';
 import { regionSpecies, speciesByKey, occurrencePoints } from '../biodiversity/sources/gbif.js';
 import { thermalLimits } from '../biodiversity/sources/checklists.js';
 import { vernacularNames } from '../biodiversity/sources/gbif.js';
@@ -55,10 +55,14 @@ export async function regionPoint(region, { signal } = {}) {
   return value;
 }
 
-/** Absolute daily-maximum temperatures of the place from NEX-GDDP-CMIP6 (historical). */
+/**
+ * Absolute daily-maximum temperatures of the place from NEX-GDDP-CMIP6
+ * (historical). A decade with missing years is returned but not kept, so the
+ * next call asks NASA for the years that failed.
+ */
 export async function absoluteBaseline(point, { signal } = {}) {
   const key = `ecosim:absolute:${point.lat.toFixed(3)},${point.lon.toFixed(3)}|${ABSOLUTE_PERIOD.start}-${ABSOLUTE_PERIOD.end}`;
-  const { value } = await cached(key, TTL.baseline, async () => {
+  const { value, cached: fromCache } = await cached(key, TTL.baseline, async () => {
     const result = await getNexGddpProjection({ latitude: point.lat, longitude: point.lon, scenario: 'ssp245', startYear: ABSOLUTE_PERIOD.start, endYear: ABSOLUTE_PERIOD.end, signal });
     return {
       meanDailyMax: result.summary.meanDailyMaximum,
@@ -70,8 +74,16 @@ export async function absoluteBaseline(point, { signal } = {}) {
       source: 'NASA NEX-GDDP-CMIP6, simulación histórica (corregida de sesgo)'
     };
   });
+  if (isPartialBaseline(value)) {
+    await deleteCache(key);
+    // Stored by a version up to 0.25.0-rc.1.
+    if (fromCache) return absoluteBaseline(point, { signal });
+  }
   return value;
 }
+
+/** Whether an absolute baseline was computed without some years of its decade. */
+export const isPartialBaseline = absolute => Boolean(absolute && absolute.years < absolute.requestedYears);
 
 /** Climate of the place: grid values (relative comparisons) + absolute temperatures (if available). */
 export async function regionBaseline(region, { signal, withAbsolute = true } = {}) {

@@ -4,7 +4,7 @@ import { useI18n } from '../i18n/index.jsx';
 import { regionById } from '../coverage/coverage.js';
 import { commonName, GROUPS } from '../biodiversity/model.js';
 import { evaluateAll, scenarioAt, outcomeChanges, summarizeOutcomes, SCENARIO_LIMITS, ENGINE_RULES, OUTCOMES } from '../ecosim/engine.js';
-import { prepareRegion, peekPrepared, peekPartial, retryAbsolute, withCurrentTraits, DEFAULT_MAX_SPECIES } from '../ecosim/prepare.js';
+import { prepareRegion, peekPrepared, peekPartial, retryAbsolute, isPartialBaseline, withCurrentTraits, DEFAULT_MAX_SPECIES } from '../ecosim/prepare.js';
 import { thermalLimits } from '../biodiversity/sources/checklists.js';
 import { OUTCOME_LABELS, OUTCOME_HELP, UNCERTAINTY_LABELS, VARIABLE_LABELS, CONFIDENCE_LABELS, explainVariable } from '../components/ecosim/labels.js';
 import useSessionState from '../hooks/useSessionState.js';
@@ -169,7 +169,8 @@ export default function EcoLabSection() {
                 <dt>{t('Temperatura absoluta (NASA NEX-GDDP-CMIP6)')}</dt>
                 <dd>{base.absolute
                   ? t('máxima diaria media {mean} °C · máxima más alta {max} °C ({period}, {years} años)', { mean: num.f(base.absolute.meanDailyMax), max: num.f(base.absolute.highestDailyMax), period: base.absolute.period, years: base.absolute.years })
-                  : <>{t('No disponible: {message}', { message: tm(data.value.absoluteError ?? '') })} <button type="button" className="text-button" disabled={data.retrying} onClick={retryNasa}>{t('Reintentar')}</button></>}</dd>
+                  : t('No disponible: {message}', { message: tm(data.value.absoluteError ?? '') })}
+                  {(!base.absolute || isPartialBaseline(base.absolute)) && <> <button type="button" className="text-button" disabled={data.retrying} onClick={retryNasa}>{t('Reintentar')}</button></>}</dd>
               </dl>
             ) : <p className="eco-muted">{t('Sin clima de referencia para este punto.')}</p>}
             <p className="fine-print">{t('La rejilla (NASA POWER, MERRA-2, 2001–2025, ~55 km) se usa solo para comparar con las envolventes; sus máximas absolutas son varios grados más altas que las de estaciones en el Caribe colombiano, por eso los límites fisiológicos se comparan con NEX-GDDP-CMIP6, corregido de sesgo.')} {data.value.preparedAt && t('Preparado: {date}.', { date: new Date(data.value.preparedAt).toLocaleString(intl) })}</p>

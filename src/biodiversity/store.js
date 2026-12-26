@@ -113,7 +113,8 @@ const CONNECTIVITY = new Set(['network', 'timeout', 'rate-limit', 'server']);
 
 /**
  * Cached value for `key`, or the result of `load()` (stored on success).
- * Concurrent callers share one load. Returns { value, storedAt, cached, stale }.
+ * Concurrent callers share one load; when the caller that started it cancels,
+ * the others load the value themselves. Returns { value, storedAt, cached, stale }.
  * When `load()` fails for connectivity reasons and an expired copy exists
  * (within its grace period), that copy is returned with `stale: true`.
  */
@@ -121,7 +122,16 @@ export async function cached(key, ttl, load) {
   const entry = await readEntry(key);
   const now = Date.now();
   if (fresh(entry, ttl, now)) return { ...entry, cached: true, stale: false };
-  if (pending.has(key)) return pending.get(key);
+  if (pending.has(key)) {
+    try {
+      return await pending.get(key);
+    } catch (error) {
+      // Cancelled by the caller that started it. If this caller has cancelled
+      // too, its own `load` rejects at once.
+      if (error?.name === 'AbortError') return cached(key, ttl, load);
+      throw error;
+    }
+  }
   const promise = (async () => {
     try {
       const value = await load();
