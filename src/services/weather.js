@@ -1,4 +1,8 @@
+import { getServiceJson } from './request.js';
+
 const WEATHER_URL = 'https://api.open-meteo.com/v1/forecast';
+
+const TIMEOUT_MS = 15000;
 
 const CURRENT_FIELDS = [
   'temperature_2m',
@@ -31,16 +35,11 @@ export async function getCurrentWeather(latitude, longitude, signal) {
     forecast_days: '1'
   });
 
-  const response = await fetch(`${WEATHER_URL}?${params}`, {
+  const data = await getServiceJson(`${WEATHER_URL}?${params}`, {
+    service: 'El servicio meteorológico',
     signal,
-    headers: { Accept: 'application/json' }
+    timeoutMs: TIMEOUT_MS
   });
-
-  if (!response.ok) {
-    throw new Error(`El servicio meteorológico respondió con HTTP ${response.status}.`);
-  }
-
-  const data = await response.json();
   if (!data?.current || !data?.current_units) {
     throw new Error('El servicio meteorológico devolvió datos incompletos.');
   }

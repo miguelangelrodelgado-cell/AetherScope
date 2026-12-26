@@ -1,4 +1,8 @@
+import { getServiceJson } from './request.js';
+
 const ARCHIVE_URL = 'https://archive-api.open-meteo.com/v1/archive';
+
+const TIMEOUT_MS = 15000;
 
 const DAILY_FIELDS = [
   'temperature_2m_mean',
@@ -39,23 +43,13 @@ export async function getHistoricalWeather(latitude, longitude, startDate, endDa
     precipitation_unit: 'mm'
   });
 
-  const response = await fetch(`${ARCHIVE_URL}?${params}`, {
+  const payload = await getServiceJson(`${ARCHIVE_URL}?${params}`, {
+    service: 'El archivo meteorológico',
+    // Open-Meteo sends { error: true, reason: '…' }.
+    explain: body => body.reason || (typeof body.error === 'string' ? body.error : ''),
     signal,
-    headers: { Accept: 'application/json' }
+    timeoutMs: TIMEOUT_MS
   });
-
-  if (!response.ok) {
-    let detail = '';
-    try {
-      const payload = await response.json();
-      detail = payload?.reason || payload?.error || '';
-    } catch {
-      // The service may return a non-JSON error response.
-    }
-    throw new Error(detail || `El archivo meteorológico respondió con HTTP ${response.status}.`);
-  }
-
-  const payload = await response.json();
   const daily = payload?.daily;
   if (!daily || !Array.isArray(daily.time) || !Array.isArray(daily.temperature_2m_mean)) {
     throw new Error('El archivo no devolvió una serie histórica válida para este punto.');

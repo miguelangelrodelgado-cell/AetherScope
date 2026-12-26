@@ -1,7 +1,10 @@
+import { getServiceJson } from './request.js';
+
 const NASA_POWER_MONTHLY_URL = 'https://power.larc.nasa.gov/api/temporal/monthly/point';
 
 const PARAMETERS = ['T2M', 'T2M_MAX', 'T2M_MIN', 'PRECTOTCORR', 'RH2M', 'WS10M'];
 const FILL_VALUE = -999;
+const TIMEOUT_MS = 30000;
 
 function readParameterValues(parameterObject, parameterName) {
   const values = parameterObject?.[parameterName];
@@ -50,23 +53,12 @@ export async function getNasaPowerMonthly(latitude, longitude, startYear, endYea
     format: 'JSON'
   });
 
-  const response = await fetch(`${NASA_POWER_MONTHLY_URL}?${params}`, {
+  const payload = await getServiceJson(`${NASA_POWER_MONTHLY_URL}?${params}`, {
+    service: 'NASA POWER',
+    explain: body => (Array.isArray(body.messages) ? body.messages.join(' ') : body.messages) || body.message || body.error,
     signal,
-    headers: { Accept: 'application/json' }
+    timeoutMs: TIMEOUT_MS
   });
-
-  if (!response.ok) {
-    let detail = '';
-    try {
-      const payload = await response.json();
-      detail = (Array.isArray(payload?.messages) ? payload.messages.join(' ') : payload?.messages) || payload?.message || payload?.error || '';
-    } catch {
-      // NASA POWER may return a non-JSON error response.
-    }
-    throw new Error(detail || `NASA POWER respondió con HTTP ${response.status}.`);
-  }
-
-  const payload = await response.json();
   const parameterData = payload?.properties?.parameter;
   const temperature = readParameterValues(parameterData, 'T2M');
   if (!temperature.length) {

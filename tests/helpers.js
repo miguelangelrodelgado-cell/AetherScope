@@ -7,9 +7,11 @@ export function textResponse(body, status = 200) {
   return new Response(body, { status, headers: { 'Content-Type': 'text/plain' } });
 }
 import { configureThredds, resetThreddsBreaker } from '../src/services/threddsRequest.js';
+import { configureHttp } from '../src/services/request.js';
 
 // Fast retries and a short breaker in tests; every mock starts with a clean breaker.
 configureThredds({ retryDelaysMs: [5, 10], cooldownMs: 200 });
+configureHttp({ retryDelaysMs: [5, 10, 20], jitter: 0 });
 
 export function mockFetch(handler) {
   resetThreddsBreaker();
