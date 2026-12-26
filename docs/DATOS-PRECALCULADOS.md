@@ -28,7 +28,7 @@ Solo se descarga lo que pide la selección actual: un archivo por variable, expe
 - Conjunto prioritario por defecto: referencia 1981–2010 y 2021–2100 para SSP2-4.5 y SSP5-8.5, tasmax y pr, cada 10°. `--set all` genera 1950–2100. El script reanuda lo que falte y se detiene si se pierde la conexión: nunca escribe un archivo con años faltantes por culpa de la conexión. Los años que NASA no tiene se listan como faltantes.
 - Cada archivo guarda modelo, realización, variable, experimento, década, muestreo, revisión del archivo NASA, transporte y URL de cada año, versión del conjunto (`datasetVersion`), fecha de generación y generador.
 - Precisión guardada: 0,0001 °C y 0,001 mm. Comprobado con datos simulados: la evaluación en vivo y la precalculada difieren como máximo en 0,00003 °C de anomalía y ninguna categoría cambia.
-- `manifest.json` lista los archivos disponibles. La versión publicada se entrega vacía: **aún no se han generado conjuntos con datos reales** (este entorno no tiene acceso a NASA). Mientras esté vacío, la aplicación funciona como en 0.12.
+- `manifest.json` lista los archivos disponibles. Incluye el conjunto prioritario generado el 2026-12-26 con datos de NASA (38 archivos, 380 años, 162 puntos cada 10°, sin años faltantes). Lo que no está en la lista (2011–2020, antes de 1981 y la malla de 5°) se sigue pidiendo a NASA THREDDS.
 - Versionado: la ruta `v1` cambia si cambia el formato; `datasetVersion` cambia en cada generación. Las copias guardadas en el navegador con una versión anterior se sustituyen al leer la nueva.
 - `vercel.json` hace que el manifiesto se revalide siempre y que los archivos se puedan reutilizar desde la caché del navegador y del CDN.
 
