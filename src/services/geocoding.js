@@ -1,4 +1,9 @@
+import { getServiceJson } from './request.js';
+
 const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search';
+// Someone is waiting for the suggestions: a short limit and only one retry.
+const TIMEOUT_MS = 10000;
+const RETRIES = 1;
 
 /**
  * Search named places worldwide. Results are normalized so the UI does not
@@ -15,16 +20,12 @@ export async function searchLocations(query, signal) {
     format: 'json'
   });
 
-  const response = await fetch(`${GEOCODING_URL}?${params}`, {
+  const payload = await getServiceJson(`${GEOCODING_URL}?${params}`, {
+    service: 'El servicio de geocodificación',
     signal,
-    headers: { Accept: 'application/json' }
+    timeoutMs: TIMEOUT_MS,
+    retries: RETRIES
   });
-
-  if (!response.ok) {
-    throw new Error(`El servicio de geocodificación respondió con HTTP ${response.status}.`);
-  }
-
-  const payload = await response.json();
   if (!payload || (payload.results != null && !Array.isArray(payload.results))) {
     throw new Error('El servicio devolvió una respuesta inesperada.');
   }
