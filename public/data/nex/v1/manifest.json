@@ -2,10 +2,79 @@
  "format": "geoclimate-nex-manifest",
  "schema": 1,
  "datasetVersion": "2026-12-26",
- "generatedAt": "2026-12-26T18:35:21.986Z",
+ "generatedAt": "2026-12-26T20:05:15.985Z",
  "generator": "scripts/build-nex-datasets.mjs (GeoClimate 0.25.0-rc.1)",
  "source": "NASA NEX-GDDP-CMIP6, ACCESS-CM2 r1i1p1f1, THREDDS ds.nccs.nasa.gov",
  "files": {
+  "pr/historical/s40/1951-1960.json": {
+   "variable": "pr",
+   "experiment": "historical",
+   "stride": 40,
+   "years": [
+    1951,
+    1952,
+    1953,
+    1954,
+    1955,
+    1956,
+    1957,
+    1958,
+    1959,
+    1960
+   ],
+   "missingYears": [],
+   "revisions": [
+    "v2.0"
+   ],
+   "datasetVersion": "2026-12-26",
+   "generatedAt": "2026-12-26T19:56:40.856Z"
+  },
+  "pr/historical/s40/1961-1970.json": {
+   "variable": "pr",
+   "experiment": "historical",
+   "stride": 40,
+   "years": [
+    1961,
+    1962,
+    1963,
+    1964,
+    1965,
+    1966,
+    1967,
+    1968,
+    1969,
+    1970
+   ],
+   "missingYears": [],
+   "revisions": [
+    "v2.0"
+   ],
+   "datasetVersion": "2026-12-26",
+   "generatedAt": "2026-12-26T19:59:45.103Z"
+  },
+  "pr/historical/s40/1971-1980.json": {
+   "variable": "pr",
+   "experiment": "historical",
+   "stride": 40,
+   "years": [
+    1971,
+    1972,
+    1973,
+    1974,
+    1975,
+    1976,
+    1977,
+    1978,
+    1979,
+    1980
+   ],
+   "missingYears": [],
+   "revisions": [
+    "v2.0"
+   ],
+   "datasetVersion": "2026-12-26",
+   "generatedAt": "2026-12-26T20:00:08.933Z"
+  },
   "pr/historical/s40/1981-1990.json": {
    "variable": "pr",
    "experiment": "historical",
@@ -74,6 +143,42 @@
    ],
    "datasetVersion": "2026-12-26",
    "generatedAt": "2026-12-26T18:20:46.164Z"
+  },
+  "pr/historical/s40/2011-2020.json": {
+   "variable": "pr",
+   "experiment": "historical",
+   "stride": 40,
+   "years": [
+    2011,
+    2012,
+    2013,
+    2014
+   ],
+   "missingYears": [],
+   "revisions": [
+    "v2.0"
+   ],
+   "datasetVersion": "2026-12-26",
+   "generatedAt": "2026-12-26T19:48:02.794Z"
+  },
+  "pr/ssp245/s40/2011-2020.json": {
+   "variable": "pr",
+   "experiment": "ssp245",
+   "stride": 40,
+   "years": [
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020
+   ],
+   "missingYears": [],
+   "revisions": [
+    "v2.0"
+   ],
+   "datasetVersion": "2026-12-26",
+   "generatedAt": "2026-12-26T19:48:45.197Z"
   },
   "pr/ssp245/s40/2021-2030.json": {
    "variable": "pr",
@@ -259,6 +364,25 @@
    "datasetVersion": "2026-12-26",
    "generatedAt": "2026-12-26T18:30:47.121Z"
   },
+  "pr/ssp585/s40/2011-2020.json": {
+   "variable": "pr",
+   "experiment": "ssp585",
+   "stride": 40,
+   "years": [
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020
+   ],
+   "missingYears": [],
+   "revisions": [
+    "v2.0"
+   ],
+   "datasetVersion": "2026-12-26",
+   "generatedAt": "2026-12-26T19:50:45.182Z"
+  },
   "pr/ssp585/s40/2021-2030.json": {
    "variable": "pr",
    "experiment": "ssp585",
@@ -443,6 +567,75 @@
    "datasetVersion": "2026-12-26",
    "generatedAt": "2026-12-26T17:58:29.992Z"
   },
+  "tasmax/historical/s40/1951-1960.json": {
+   "variable": "tasmax",
+   "experiment": "historical",
+   "stride": 40,
+   "years": [
+    1951,
+    1952,
+    1953,
+    1954,
+    1955,
+    1956,
+    1957,
+    1958,
+    1959,
+    1960
+   ],
+   "missingYears": [],
+   "revisions": [
+    "v2.0"
+   ],
+   "datasetVersion": "2026-12-26",
+   "generatedAt": "2026-12-26T19:56:40.796Z"
+  },
+  "tasmax/historical/s40/1961-1970.json": {
+   "variable": "tasmax",
+   "experiment": "historical",
+   "stride": 40,
+   "years": [
+    1961,
+    1962,
+    1963,
+    1964,
+    1965,
+    1966,
+    1967,
+    1968,
+    1969,
+    1970
+   ],
+   "missingYears": [],
+   "revisions": [
+    "v2.0"
+   ],
+   "datasetVersion": "2026-12-26",
+   "generatedAt": "2026-12-26T20:00:46.776Z"
+  },
+  "tasmax/historical/s40/1971-1980.json": {
+   "variable": "tasmax",
+   "experiment": "historical",
+   "stride": 40,
+   "years": [
+    1971,
+    1972,
+    1973,
+    1974,
+    1975,
+    1976,
+    1977,
+    1978,
+    1979,
+    1980
+   ],
+   "missingYears": [],
+   "revisions": [
+    "v2.0"
+   ],
+   "datasetVersion": "2026-12-26",
+   "generatedAt": "2026-12-26T19:56:40.887Z"
+  },
   "tasmax/historical/s40/1981-1990.json": {
    "variable": "tasmax",
    "experiment": "historical",
@@ -511,6 +704,42 @@
    ],
    "datasetVersion": "2026-12-26",
    "generatedAt": "2026-12-26T17:35:59.069Z"
+  },
+  "tasmax/historical/s40/2011-2020.json": {
+   "variable": "tasmax",
+   "experiment": "historical",
+   "stride": 40,
+   "years": [
+    2011,
+    2012,
+    2013,
+    2014
+   ],
+   "missingYears": [],
+   "revisions": [
+    "v2.0"
+   ],
+   "datasetVersion": "2026-12-26",
+   "generatedAt": "2026-12-26T19:48:02.713Z"
+  },
+  "tasmax/ssp245/s40/2011-2020.json": {
+   "variable": "tasmax",
+   "experiment": "ssp245",
+   "stride": 40,
+   "years": [
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020
+   ],
+   "missingYears": [],
+   "revisions": [
+    "v2.0"
+   ],
+   "datasetVersion": "2026-12-26",
+   "generatedAt": "2026-12-26T19:49:03.864Z"
   },
   "tasmax/ssp245/s40/2021-2030.json": {
    "variable": "tasmax",
@@ -695,6 +924,25 @@
    ],
    "datasetVersion": "2026-12-26",
    "generatedAt": "2026-12-26T18:16:50.441Z"
+  },
+  "tasmax/ssp585/s40/2011-2020.json": {
+   "variable": "tasmax",
+   "experiment": "ssp585",
+   "stride": 40,
+   "years": [
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020
+   ],
+   "missingYears": [],
+   "revisions": [
+    "v2.0"
+   ],
+   "datasetVersion": "2026-12-26",
+   "generatedAt": "2026-12-26T19:48:02.850Z"
   },
   "tasmax/ssp585/s40/2021-2030.json": {
    "variable": "tasmax",
