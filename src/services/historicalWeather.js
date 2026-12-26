@@ -1,4 +1,5 @@
 import { getServiceJson } from './request.js';
+import { savedSeries } from './climateCopies.js';
 
 const ARCHIVE_URL = 'https://archive-api.open-meteo.com/v1/archive';
 
@@ -11,6 +12,7 @@ const DAILY_FIELDS = [
   'precipitation_sum'
 ].join(',');
 
+/** Daily series of a point. `copy` says whether it comes from this browser. */
 export async function getHistoricalWeather(latitude, longitude, startDate, endDate, signal) {
   const lat = Number(latitude);
   const lng = Number(longitude);
@@ -32,6 +34,13 @@ export async function getHistoricalWeather(latitude, longitude, startDate, endDa
     throw new Error('El intervalo histórico máximo permitido es de 366 días.');
   }
 
+  return savedSeries(
+    { source: 'archive', latitude: lat, longitude: lng, start: startDate, end: endDate, signal },
+    () => downloadHistory({ lat, lng, startDate, endDate, signal })
+  );
+}
+
+async function downloadHistory({ lat, lng, startDate, endDate, signal }) {
   const params = new URLSearchParams({
     latitude: String(lat),
     longitude: String(lng),

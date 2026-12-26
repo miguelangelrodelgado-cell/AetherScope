@@ -766,6 +766,17 @@ const en = {
   'Con 2 a 3 °C de calentamiento sostenido, el océano Ártico quedaría prácticamente sin hielo marino en septiembre la mayoría de los años (confianza media); con más calentamiento, IPCC prevé que esa situación sea más frecuente.': 'With 2 to 3 °C of sustained warming, the Arctic Ocean would be practically sea-ice free in September in most years (medium confidence); with more warming, the IPCC expects this to become more frequent.',
   'Entre 1,5 y 2 °C de calentamiento sostenido, el océano Ártico quedaría prácticamente sin hielo marino en septiembre algunos años (confianza media).': 'Between 1.5 and 2 °C of sustained warming, the Arctic Ocean would be practically sea-ice free in September in some years (medium confidence).',
 
+  // Saved copies of climate data
+  'Copia guardada en este navegador (descargada el {date}).': 'Copy saved in this browser (downloaded on {date}).',
+  'No se pudo actualizar desde {source}. Se muestra la copia guardada en este navegador (descargada el {date}).': 'Could not be updated from {source}. Showing the copy saved in this browser (downloaded on {date}).',
+  'Datos climáticos guardados en este navegador': 'Climate data saved in this browser',
+  'Las series de NASA POWER y Open-Meteo y las proyecciones de NASA de los puntos que consultas se guardan aquí para no volver a descargarlas. Incluyen las coordenadas de esos puntos, también las de tu ubicación si la usas.': 'The NASA POWER and Open-Meteo series and the NASA projections of the points you look up are saved here so they are not downloaded again. They include the coordinates of those points, and of your own location if you use it.',
+  'Los mapas anuales de NASA y los datos de biodiversidad y del laboratorio se borran desde sus propias secciones.': 'NASA annual maps and the biodiversity and lab data are deleted from their own sections.',
+  'Series guardadas: {n}': 'Saved series: {n}',
+  'Borrar datos climáticos': 'Delete climate data',
+  'Datos climáticos borrados de este navegador.': 'Climate data deleted from this browser.',
+  'NASA no respondió: copia guardada el {date}.': 'NASA did not respond: copy saved on {date}.',
+
   // Service messages that include values: translated by pattern.
   __patterns: [
     [/^El servicio de noticias respondió con HTTP (\d+)\.$/, m => `The news service responded with HTTP ${m[1]}.`],

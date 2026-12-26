@@ -4,6 +4,7 @@ import { getNasaPowerMonthly } from '../services/nasaPower.js';
 import ModuleHeader from './ui/ModuleHeader.jsx';
 import SourceStrip from './ui/SourceStrip.jsx';
 import StatusMessage from './ui/StatusMessage.jsx';
+import SavedCopyNote from './SavedCopyNote.jsx';
 import Stat from './ui/Stat.jsx';
 import TimeSeriesChart from './charts/TimeSeriesChart.jsx';
 import { formatNumber } from './charts/scale.js';
@@ -95,6 +96,7 @@ export default function NasaPowerHistory({ location }) {
 
       {data && (
         <>
+          <SavedCopyNote copy={data.copy} source="NASA POWER" onRetry={() => setRetry(v => v + 1)} />
           <dl className="stats">
             <Stat label={t('Temperatura media')} value={formatNumber(meanTemperature)} unit={tempUnit} note={t('Promedio de {n} meses', { n: rows.filter(r => Number.isFinite(r.mean)).length })} />
             <Stat label={t('Mes más lluvioso')} value={wettestMonth ? formatNumber(wettestMonth.precipitationRate, 2) : '—'} unit={units.precipitationRate} tone="rain" note={wettestMonth ? t('{month}, tasa media diaria', { month: formatMonth(wettestMonth) }) : t('Sin datos')} />

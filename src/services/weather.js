@@ -1,4 +1,5 @@
 import { getServiceJson } from './request.js';
+import { recentConditions } from './climateCopies.js';
 
 const WEATHER_URL = 'https://api.open-meteo.com/v1/forecast';
 
@@ -27,6 +28,10 @@ export async function getCurrentWeather(latitude, longitude, signal) {
     throw new Error('Las coordenadas no son válidas para consultar el tiempo.');
   }
 
+  return recentConditions({ latitude: lat, longitude: lng, signal }, () => downloadCurrent({ lat, lng, signal }));
+}
+
+async function downloadCurrent({ lat, lng, signal }) {
   const params = new URLSearchParams({
     latitude: String(lat),
     longitude: String(lng),
